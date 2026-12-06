@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 06/12/2026, #95: projeto e CI no Python 3.15 (`requires-python >=3.15`); cinco transitivas sem wheel `cp315` atualizadas no lock; #196 fechada como não reproduzível.
+**Última atualização:** 06/12/2026, #185: cenário do Behave que falha anexa a linha do tempo de carga (`timing`) ao Allure; `TIMING_SCRIPT` em `core/page_timing.py`.
 
 ---
 
@@ -16,7 +16,7 @@
 | Testes | Contagens no README (mantidas pelo hook `validate-readme-metrics`); cobertura mínima de 99% (`--cov-fail-under`), medida com unitários e integração juntos (só unitários: ~92% em `pages`, por desenho) |
 | Unitários de Page Object | Só lógica e contratos de espera; locator e delegação ao `BasePage` se provam na integração (#143, #170); nenhum unitário só de mock restante |
 | Testes flaky | Política em `docs/FLAKY_TESTS.md`; retry automático barrado por `tests/test_agent_rules.py`; nenhum em quarentena; aberto: #180 (local; 0 falhas em 15 execuções; investigação na issue) |
-| Evidência de falha | Screenshot, URL e erros da página (BiDi; `[]` = nenhum) em todas as camadas; linha do tempo de carga só na integração (E2E: #185); detalhes em `docs/FLAKY_TESTS.md` |
+| Evidência de falha | Screenshot, URL, erros da página (BiDi; `[]` = nenhum) e linha do tempo de carga em todas as camadas (no Behave, anexos do Allure); detalhes em `docs/FLAKY_TESTS.md` |
 | Relatório público | Allure em <https://brunoccalmeida.github.io/uat-automation-framework/>, publicado só em push no `master` |
 | Proteção do `master` | Ruleset "Protect master": PR, check `ci-passed` (inclui o `pip-audit`), branch atualizada, histórico linear, sem bypass; squash grava título e corpo do PR |
 | Segurança | gitleaks e zizmor no `ci-passed`; actions e hooks fixados por SHA; Dependabot com `cooldown` de 7 dias; versões do gitleaks e do zizmor sobem à mão |
@@ -38,7 +38,7 @@
 
 **Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 
-**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` no `.timing.json` ou erro com pilha no `.console.json`); falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois arquivos antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #185 (linha do tempo de carga na evidência do E2E, visibilidade); depois, a #197 (Dependabot não atualiza dependências transitivas do lock; travaram o 3.15) e a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
+**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` na linha do tempo ou erro com pilha nos erros da página), na integração e no E2E; falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #197 (Dependabot não atualiza dependências transitivas do lock; travaram o 3.15); depois, a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
 
 **#134 (automation-template) pausada** até o primeiro trabalho pago de automação (regra de três: duas fontes não bastam para extrair o núcleo). Até lá, as melhorias entram à mão neste repositório.
 

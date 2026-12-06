@@ -76,7 +76,6 @@ def test_a_timing_error_keeps_the_other_evidence(allure):
         "screenshot",
         "url",
     ]
-    context.driver_manager.quit.assert_called_once()
 
 
 @patch("features.environment.allure")

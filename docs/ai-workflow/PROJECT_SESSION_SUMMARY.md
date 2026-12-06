@@ -35,7 +35,7 @@
 
 ## Próxima missão recomendada
 
-**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`. A primeira execução semanal após a #197 abre um PR agrupado de transitivas (20 na sonda de 06/12/2026) e cinco majors transitivas avulsas (`attrs`, `cucumber-expressions`, `cucumber-tag-expressions`, `isort`, `pycparser`): recuperação única do atraso, tratada como os demais.
+**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`. Após a #197, a sonda de 06/12/2026 previu um PR agrupado de transitivas (20) e cinco majors transitivas avulsas (`attrs`, `cucumber-expressions`, `cucumber-tag-expressions`, `isort`, `pycparser`), limitados pelo `open-pull-requests-limit: 5` (o que passar do limite fica para semanas seguintes): recuperação única do atraso, tratada como os demais.
 
 **Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 
@@ -66,6 +66,7 @@ O que já virou regra está em `AGENTS.md` e nos arquivos com escopo de caminho;
 - **Senha pública literal no workflow** (#144): PRs do Dependabot e de forks não recebem segredos do Actions; com credencial real, usar `secrets` e cadastrar também em "Dependabot secrets".
 - **Histórico fora do resumo** (#149): o `/close-mission` pedia um parágrafo por missão e o arquivo chegou a 78 KB; o resumo guarda estado, o corpo do PR guarda a história.
 - **Registro de sessão no PR da missão** (#126): PR separado dobrava os ciclos de CI e enchia o histórico.
+- **Transitivas pelo Dependabot, não por `poetry update` agendado** (#197): o `allow: all` é nativo e usa o fluxo de PR existente; o job pediria token próprio (PR aberto com `GITHUB_TOKEN` não dispara o CI), e a rotina manual depende de lembrar.
 - **Credencial de curta duração (OIDC) > segredo fixo** (#25): Dependabot e PRs de fork não recebem `id-token: write`, por isso o passo é pulado exatamente ali.
 - **Cache de venv pela versão exata do Python** (#84): com a chave `3.14`, um venv de outro patch foi restaurado e o job rodou sem `behave`.
 - **Pin por SHA do commit, não da tag:** tag anotada é um objeto próprio; descasque (`^{}` no `git ls-remote`) e confirme em `git/commits/<sha>`.

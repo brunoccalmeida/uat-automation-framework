@@ -8,16 +8,19 @@ import pytest
 from behave.model_core import Status
 from selenium.common.exceptions import WebDriverException
 
+from core.page_timing import TIMING_SCRIPT
 from features.environment import after_scenario, before_all, before_scenario
 
 URL = "https://www.saucedemo.com/inventory.html"
 JS_ERROR = {"type_": "javascript", "level": "error", "text": "Error: boom"}
+TIMING = '{"readyState": "loading", "entries": []}'
 
 
 def _context(page_errors=None):
     """Context with a live driver, as before_scenario leaves it."""
     driver = Mock(current_url=URL)
     driver.get_screenshot_as_png.return_value = b"png"
+    driver.execute_script.return_value = TIMING
     return SimpleNamespace(
         driver=driver,
         driver_manager=Mock(),
@@ -36,21 +39,44 @@ def _page_errors_call(allure, errors):
 
 @pytest.mark.parametrize("status", [Status.failed, Status.error])
 @patch("features.environment.allure")
-def test_failed_scenario_attaches_page_errors_screenshot_and_url(allure, status):
+def test_failed_scenario_attaches_page_errors_screenshot_url_and_timing(allure, status):
     """A failed (assertion) or broken (exception) scenario keeps its evidence.
 
     The page errors come first: they are already in hand, so a browser that
-    cannot answer the screenshot must not cost them too.
+    cannot answer the screenshot must not cost them too. The timeline comes
+    last (#185): it tells a bundle that never loaded (responseStatus 0) from
+    a page that was not ready, which a blank screenshot with "[]" cannot.
     """
     context = _context([JS_ERROR])
 
     after_scenario(context, Mock(status=status))
 
+    context.driver.execute_script.assert_called_once_with(TIMING_SCRIPT)
     assert allure.attach.call_args_list == [
         _page_errors_call(allure, [JS_ERROR]),
         call(b"png", name="screenshot", attachment_type=allure.attachment_type.PNG),
         call(URL, name="url", attachment_type=allure.attachment_type.URI_LIST),
+        call(TIMING, name="timing", attachment_type=allure.attachment_type.JSON),
     ]
+
+
+@patch("features.environment.allure")
+def test_a_timing_error_keeps_the_other_evidence(allure):
+    """The timeline is extra evidence: a page that cannot run the script
+    keeps its errors, screenshot and URL, and the scenario's own failure
+    stays the one reported (#185)."""
+    context = _context([JS_ERROR])
+    context.driver.execute_script.side_effect = WebDriverException("no page")
+
+    with pytest.warns(UserWarning, match="No timing attachment: .*no page"):
+        after_scenario(context, Mock(status=Status.failed))
+
+    assert [c.kwargs["name"] for c in allure.attach.call_args_list] == [
+        "page-errors",
+        "screenshot",
+        "url",
+    ]
+    context.driver_manager.quit.assert_called_once()
 
 
 @patch("features.environment.allure")
@@ -84,6 +110,7 @@ def test_screenshot_survives_a_listener_that_never_started(allure):
     assert [c.kwargs["name"] for c in allure.attach.call_args_list] == [
         "screenshot",
         "url",
+        "timing",
     ]
 
 

@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 19/11/2026, #183: E2E e smoke anexam ao Allure os erros da página (BiDi, `page-errors`); `watch_page_errors` mudou para `core/page_errors.py`, comum às duas camadas.
+**Última atualização:** 06/12/2026, #194: `filelock` 4.2.6 → 4.3.3 no `poetry.lock` (30 CVEs do `pip-audit`, que reprovavam o `ci-passed` do `master` e de todo PR; o Dependabot não tinha alerta).
 
 ---
 
@@ -30,9 +30,11 @@
 | Navegador | `compose.yaml` é a fonte única do Grid, local e CI; imagens por tag + digest; `SELENIUM_REMOTE_URL` liga o `webdriver.Remote` |
 | Config | Variáveis de ambiente validadas na largada (`Settings`, `core/config.py`, pydantic-settings); CLI > ambiente > `.env` > padrão; no CI, bloco `env` de `tests.yml` |
 | Bloqueios | #95 (PyYAML sem wheel `cp315`); #153 (Betterleaks v2 ainda em rc.9); #134 (pausada até o primeiro trabalho pago). Conferidos em 19/11/2026 |
-| Fila de PRs | Vazia |
+| Fila de PRs | Três do Dependabot, um por vez via `/mission:ship-pr`: `check-jsonschema` 0.40.0 (auto-merge ligado), `zizmor-action` 0.9.2, grupo `python-minor-patch` (6 pacotes) |
 
 ## Próxima missão recomendada
+
+**Primeiro, esvaziar a fila de PRs do Dependabot** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`; o `zizmor-action` é salto 0.x (0.8 → 0.9): leia as notas de versão antes.
 
 **Antes de escolher, reconfira os bloqueios:** #95 (`curl -s https://pypi.org/pypi/PyYAML/json`, procurar arquivos `cp315`; com wheel, ela é a missão) e #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 

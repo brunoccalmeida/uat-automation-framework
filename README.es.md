@@ -1,5 +1,5 @@
 <!-- LTeX: language=es -->
-<!-- translation-source: README.md sha256:9097c0a7d3b52f407ef2f9ee855b1b545d637da231ba0e2d3f6638d67e3f9b70 -->
+<!-- translation-source: README.md sha256:f1ec70a6c6de56610227a00479350380d8458b59167135625ceadb141411f6cc -->
 # UAT Automation Framework
 
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
@@ -14,7 +14,7 @@ Framework completo de automatización UAT con Python, Behave (BDD) y Selenium pa
 
 ## ⚡ De un Vistazo
 
-- **Pruebas:** 731 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
+- **Pruebas:** 733 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
 - **Navegadores reales:** las suites de integración y smoke corren en Chrome y Firefox en el CI, dentro de contenedores docker-selenium
 - **Controles de calidad:** `master` solo acepta un PR con CI en verde y `pip-audit` limpio; cada GitHub Action está fijada por SHA de commit
 - **Informe en vivo:** Allure, republicado en cada merge a `master`: 📊 **[Ver el Informe de Pruebas Más Reciente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -378,10 +378,10 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 ```
 
 **Distribución por Capa:**
-- **Pruebas Unitarias**: 731 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
+- **Pruebas Unitarias**: 733 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
 - **Pruebas de Integración**: 105 pruebas (Page Objects + navegador real, incluida la sincronización de la navegación)
 - **Pruebas E2E**: 73 escenarios, 463 steps (jornadas completas de usuario)
-- **Total**: 836 pruebas unitarias/de integración + 73 escenarios E2E
+- **Total**: 838 pruebas unitarias/de integración + 73 escenarios E2E
 
 **Cuándo Usar Cada Capa:**
 | Tipo de Prueba | Propósito | Velocidad | Navegador | Ejemplo |
@@ -422,7 +422,7 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **DriverManager** | `tests/test_driver_manager.py` | 29 | 100% | ✅ Completo |
 | **Configuración del navegador de las pruebas (BROWSER, HEADLESS, Grid)** | `tests/test_driver_setup.py` | 3 | N/A | ✅ Completo |
 | **Step definitions (lógica O, contraseña de la config, page objects locales)** | `tests/test_login_steps.py`, `tests/test_smoke_steps.py`, `tests/test_step_page_objects.py` | 20 | N/A | ✅ Completo |
-| **Hooks de Behave (errores de la página, captura y URL del fallo en Allure)** | `tests/test_environment.py` | 15 | N/A | ✅ Completo |
+| **Hooks de Behave (errores de la página, captura, URL y línea de tiempo del fallo en Allure)** | `tests/test_environment.py` | 16 | N/A | ✅ Completo |
 | **Smoke Tests** | `tests/test_smoke.py` | 2 | N/A | ✅ Completo |
 | **Comentarios de versión de las actions (CI)** | `tests/test_workflow_version_comments.py` | 33 | N/A | ✅ Completo |
 | **Controles de seguridad: gitleaks y zizmor (CI)** | `tests/test_security_gates_ci.py` | 10 | N/A | ✅ Completo |
@@ -436,7 +436,7 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Evidencia de fallos de las pruebas con navegador (CI)** | `tests/test_failure_artifacts.py` | 19 | N/A | ✅ Completo |
 | **Errores de la página vía WebDriver BiDi (las dos capas con navegador)** | `tests/test_page_errors.py` | 1 | N/A | ✅ Completo |
 | **Reglas del agente (tamaño, copia única, plugin mission, contratos, instrucciones de revisión, diagnósticos del editor, code intelligence)** | `tests/test_agent_rules.py` | 68 | N/A | ✅ Completo |
-| **Enlaces de la documentación (toda ruta citada existe)** | `tests/test_doc_links.py` | 109 | N/A | ✅ Completo |
+| **Enlaces de la documentación (toda ruta citada existe)** | `tests/test_doc_links.py` | 110 | N/A | ✅ Completo |
 | **Hook de salida de pruebas del agente** | `tests/test_filter_test_output.py` | 21 | N/A | ✅ Completo |
 | **Protecciones del agente (reglas de deny)** | `tests/test_agent_guardrails.py` | 61 | N/A | ✅ Completo |
 | **Puerta de lint (pre-commit + CI + orden de imports en el editor, ruff en lugar de flake8, ninguna regla en dos linters)** | `tests/test_lint_gate.py` | 25 | N/A | ✅ Completo |
@@ -444,11 +444,11 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Puerta de codificación (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Clave de caché del venv (CI, versión exacta de Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
 | **Fuente de la versión de Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
-| **TOTAL** | | **731** | **100%** | **Completo** |
+| **TOTAL** | | **733** | **100%** | **Completo** |
 
 **Cobertura de Código:**
-- **Total de statements:** 474
-- **Cubiertos:** 474 (100%)
+- **Total de statements:** 475
+- **Cubiertos:** 475 (100%)
 - **Módulo Pages**: 100%
 - **Módulo Core**: 100%
 

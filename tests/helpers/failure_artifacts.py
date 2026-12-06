@@ -17,23 +17,14 @@ from pathlib import Path
 import pytest
 from selenium.common.exceptions import WebDriverException
 
+from core.page_timing import TIMING_SCRIPT
+
 ARTIFACTS_DIR = Path("reports/integration-failures")
 
 PHASE_REPORT_KEY = pytest.StashKey[dict[str, pytest.TestReport]]()
 # The page's console messages and JavaScript errors, recorded by the driver
 # fixture from the session's start (#180)
 PAGE_ERRORS_KEY = pytest.StashKey[list[dict]]()
-
-
-# W3C Performance Timeline: the page's navigation and every resource it
-# fetched, with duration and HTTP status (#180). A blank SPA shell alone
-# cannot tell a slow or failed bundle from a script error; this can.
-TIMING_SCRIPT = """
-return JSON.stringify({
-  readyState: document.readyState,
-  entries: performance.getEntries().map((entry) => entry.toJSON()),
-}, null, 2);
-"""
 
 
 def call_failed(node) -> bool:

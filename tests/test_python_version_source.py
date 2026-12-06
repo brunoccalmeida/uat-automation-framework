@@ -41,6 +41,32 @@ def test_version_file_satisfies_requires_python():
     assert version in requires, f"{VERSION_FILE} {version} is outside {requires}"
 
 
+def test_requires_python_starts_at_version_file():
+    """Declare only what CI tests: it runs the ``.python-version`` minor alone.
+
+    A lower bound below it claims support for a version no job runs (dev/prod
+    parity); keeping an older one would need the multi-version matrix above.
+    """
+    version = (ROOT / VERSION_FILE).read_text(encoding="utf-8").strip()
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    lower_bounds = [
+        spec.version
+        for spec in SpecifierSet(pyproject["project"]["requires-python"])
+        if spec.operator == ">="
+    ]
+    assert lower_bounds == [
+        version
+    ], f"requires-python lower bound {lower_bounds} is not {VERSION_FILE} {version}"
+
+
+@pytest.mark.parametrize("readme", sorted(p.name for p in ROOT.glob("README*.md")))
+def test_readme_badge_shows_version_file(readme):
+    """The badge is the version readers see first; a bump that misses it lies."""
+    version = (ROOT / VERSION_FILE).read_text(encoding="utf-8").strip()
+    text = (ROOT / readme).read_text(encoding="utf-8")
+    assert f"badge/python-{version}-" in text, f"{readme} badge is not {version}"
+
+
 def test_workflows_set_up_python():
     """Guard against a vacuous pass: the parametrized test needs cases."""
     assert STEPS, "no setup-python step found; the test below checks nothing"

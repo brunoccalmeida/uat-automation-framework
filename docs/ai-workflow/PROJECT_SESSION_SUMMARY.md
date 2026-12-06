@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 06/12/2026, #194: `filelock` 4.2.6 → 4.3.3 no `poetry.lock` (30 CVEs do `pip-audit`, que reprovavam o `ci-passed` do `master` e de todo PR; o Dependabot não tinha alerta).
+**Última atualização:** 06/12/2026, #95: projeto e CI no Python 3.15 (`requires-python >=3.15`); cinco transitivas sem wheel `cp315` atualizadas no lock; #196 fechada como não reproduzível.
 
 ---
 
@@ -22,23 +22,23 @@
 | Segurança | gitleaks e zizmor no `ci-passed`; actions e hooks fixados por SHA; Dependabot com `cooldown` de 7 dias; versões do gitleaks e do zizmor sobem à mão |
 | Portões locais | `pre-commit` igual ao CI: black, ruff, pylint, pyright, métricas do README, encoding; links de docs por `tests/test_doc_links.py` |
 | Issues e PRs | Formulários em `.github/ISSUE_TEMPLATE/` (missão, bug; sem issue em branco) validados pelo `check-jsonschema`; corpo de PR por `.github/pull_request_template.md` |
-| Ferramentas | Python pela fonte única `.python-version` (3.15 bloqueado, #95); Poetry, Selenium e demais versões em `pyproject.toml` e `poetry.lock` |
+| Ferramentas | Python 3.15 pela fonte única `.python-version` (= mínimo do `requires-python` e badges, testado); demais versões em `pyproject.toml` e `poetry.lock` |
 | Regras do agente | `AGENTS.md` (importado pelo `CLAUDE.md`) com 122 linhas e 11,0 mil caracteres (`wc -m`, 18/11/2026); escopo de caminho só em `.claude/rules/`; só Claude Code, sem suporte ao Copilot (#173) |
 | Plugin `mission` | `/mission:close-mission`, `/mission:ship-pr` (só o usuário), `mission:reviewer`; versão `84b2bf3`, `autoUpdate: false`; contratos no `AGENTS.md`, revisão própria no `REVIEW.md` |
 | Proteções do agente | `permissions.deny` nos dois shells (`--admin`, force push, push no `master`, `.env`); casam o texto, a fronteira real é o ruleset |
 | Ambiente do agente | Filtro de saída de testes (`scripts/filter_test_output.py`) e `pyright-lsp`; passo a passo em `docs/ai-workflow/AGENT_TOKEN_SPEND.md` |
 | Navegador | `compose.yaml` é a fonte única do Grid, local e CI; imagens por tag + digest; `SELENIUM_REMOTE_URL` liga o `webdriver.Remote` |
 | Config | Variáveis de ambiente validadas na largada (`Settings`, `core/config.py`, pydantic-settings); CLI > ambiente > `.env` > padrão; no CI, bloco `env` de `tests.yml` |
-| Bloqueios | #95 (PyYAML sem wheel `cp315`); #153 (Betterleaks v2 ainda em rc.9); #134 (pausada até o primeiro trabalho pago). Conferidos em 19/11/2026 |
-| Fila de PRs | Três do Dependabot, um por vez via `/mission:ship-pr`: `check-jsonschema` 0.40.0 (auto-merge ligado), `zizmor-action` 0.9.2, grupo `python-minor-patch` (6 pacotes) |
+| Bloqueios | #153 (Betterleaks v2 ainda em rc.17); #134 (pausada até o primeiro trabalho pago). Conferidos em 06/12/2026 |
+| Fila de PRs | Vazia |
 
 ## Próxima missão recomendada
 
-**Primeiro, esvaziar a fila de PRs do Dependabot** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`; o `zizmor-action` é salto 0.x (0.8 → 0.9): leia as notas de versão antes.
+**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`.
 
-**Antes de escolher, reconfira os bloqueios:** #95 (`curl -s https://pypi.org/pypi/PyYAML/json`, procurar arquivos `cp315`; com wheel, ela é a missão) e #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
+**Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 
-**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` no `.timing.json` ou erro com pilha no `.console.json`); falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois arquivos antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #185 (linha do tempo de carga na evidência do E2E, visibilidade); depois, a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
+**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` no `.timing.json` ou erro com pilha no `.console.json`); falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois arquivos antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #185 (linha do tempo de carga na evidência do E2E, visibilidade); depois, a #197 (Dependabot não atualiza dependências transitivas do lock; travaram o 3.15) e a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
 
 **#134 (automation-template) pausada** até o primeiro trabalho pago de automação (regra de três: duas fontes não bastam para extrair o núcleo). Até lá, as melhorias entram à mão neste repositório.
 
@@ -47,7 +47,7 @@
 ## Procedimentos recorrentes
 
 - **Atualizar o plugin `mission`:** leia o que mudou em `plugins/mission/` do `automation-template` desde a versão instalada; depois `claude plugin update mission@brunoccalmeida-plugins` e `/reload-plugins`. Comportamento errado vira issue lá, não regra aqui.
-- **Trocar a versão do Python:** edite só o `.python-version` e confira a compatibilidade antes; o ruleset não depende do nome dos jobs.
+- **Trocar a versão do Python:** antes, instale o lock numa cópia (`pyproject.toml`, `poetry.lock`, `poetry.toml` no scratchpad, `unset VIRTUAL_ENV`, `poetry env use <python novo>`, `poetry install --no-root`) e rode as camadas com esse interpretador: pacote sem wheel da versão nova e sem wheel puro pede compilador (#95). Depois, `.python-version`, `requires-python` e badges juntos (o teste cobra); o `poetry lock` recusa se o `.venv` estiver fora do `requires-python`: `poetry env use` primeiro. O ruleset não depende do nome dos jobs.
 - **`pip-audit` vermelho sem mudança de código:** é CVE nova. Atualize o pacote; sem correção, `--ignore-vuln <ID>` em `security.yml` com justificativa e issue de remoção. Nunca `continue-on-error`.
 - **PR que atualiza Selenium ou outra dependência de execução:** `grep` por `remov`/`deprecat` no `py/CHANGES` oficial, busca no código pelas APIs citadas e todas as camadas localmente antes do merge.
 
@@ -92,6 +92,7 @@ O que já virou regra está em `AGENTS.md` e nos arquivos com escopo de caminho;
 - Código novo em `pages/` ou `core/` muda os statements de cobertura do README, que o hook não confere (#133) e o CI reprova: antes do push, meça como o CI (unit + integração com `--cov-append --cov-report=xml`) e rode `scripts/validate_readme_metrics.py --coverage coverage.xml` (#180).
 - `test_doc_links` parametriza por arquivo versionado: a contagem do README muda ao dar `git add` em arquivo novo (#147).
 - `gh` com 5xx: antes de repetir uma escrita, confira se ela ocorreu (#125).
+- O shell do agente herda `VIRTUAL_ENV` apontando para o `.venv` do projeto (visto em 06/12/2026), e o Poetry o usa mesmo numa cópia em outra pasta: `poetry install` lá instala no `.venv` do projeto. `unset VIRTUAL_ENV` antes (#95).
 - `gh --jq` com aspas duplas internas quebra no PowerShell 5.1, que as remove ao chamar executável nativo: rode pelo Bash tool (#160).
 - O `permissions.deny` `Edit(.env.*)` também pega o `.env.example`: variável nova nele é edição humana (#144).
 - Subagente criado no meio da sessão só carrega no próximo chat; skill em pasta nova pede `/reload-skills` (#101).

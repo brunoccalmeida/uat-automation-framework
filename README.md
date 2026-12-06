@@ -3,7 +3,7 @@
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
 [![Security](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/security.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/security.yml)
 [![codecov](https://codecov.io/gh/brunoccalmeida/uat-automation-framework/branch/master/graph/badge.svg)](https://codecov.io/gh/brunoccalmeida/uat-automation-framework)
-[![Python Version](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.15-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **[English]** | **[Português (Brasil)](README.pt-BR.md)** | **[Español](README.es.md)**
@@ -12,7 +12,7 @@ Comprehensive UAT automation framework using Python, Behave (BDD), and Selenium 
 
 ## ⚡ At a Glance
 
-- **Tests:** 727 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
+- **Tests:** 731 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
 - **Real browsers:** integration and smoke suites run on Chrome and Firefox in CI, inside docker-selenium containers
 - **Quality gates:** `master` only accepts a PR with green CI and a clean `pip-audit`; every GitHub Action is pinned to a commit SHA
 - **Live report:** Allure, republished on every merge to `master`: 📊 **[View Latest Test Report](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -91,7 +91,7 @@ This framework uses a **hybrid OOP/Functional programming approach**, choosing t
 
 ### Prerequisites
 
-- Python 3.14+
+- Python 3.15+
 - Poetry (dependency management)
 - Chrome or Firefox browser (drivers managed automatically by Selenium Manager)
 - Docker (optional): runs the tests in the same browser build as CI (see [Same browser as CI](#same-browser-as-ci-selenium-grid-in-docker))
@@ -308,7 +308,7 @@ docker compose down
 The project uses **GitHub Actions** for continuous integration:
 
 - ✅ **Automated testing** on every push and pull request
-- ✅ **Python 3.14** latest stable version
+- ✅ **Python 3.15** latest stable version
 - ✅ **Headless browser** execution in CI environment
 - ✅ **Browser in docker-selenium**: browser jobs start the Selenium Grid from `compose.yaml`, the same pinned image as local runs
 - ✅ **Cross-browser integration**: Page Object integration tests run on Chrome and Firefox, in parallel jobs
@@ -353,7 +353,7 @@ Working notes (session handoff, token-spend measurements; in Portuguese): [docs/
 
 ## 🛠️ Technology Stack
 
-- **Python 3.14**: Core language
+- **Python 3.15**: Core language
 - **Selenium 4**: Browser automation
 - **Behave**: BDD/E2E testing framework
 - **Pytest**: Unit testing framework
@@ -376,10 +376,10 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 ```
 
 **Layer Distribution:**
-- **Unit Tests**: 727 tests (framework components, Page Object logic and wait contracts, CI guardrails)
+- **Unit Tests**: 731 tests (framework components, Page Object logic and wait contracts, CI guardrails)
 - **Integration Tests**: 105 tests (Page Objects + real browser, including navigation synchronization)
 - **E2E Tests**: 73 scenarios, 463 steps (complete user journeys)
-- **Total**: 832 unit/integration tests + 73 E2E scenarios
+- **Total**: 836 unit/integration tests + 73 E2E scenarios
 
 **When to Use Each Layer:**
 | Test Type | Purpose | Speed | Browser | Example |
@@ -441,8 +441,8 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **README metrics (per-row sync from the Source column, translations)** | `tests/test_validate_readme_metrics.py` | 51 | N/A | ✅ Complete |
 | **Text encoding gate (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Complete |
 | **Venv cache key (CI, exact Python version)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Complete |
-| **Python version source (CI, `.python-version`)** | `tests/test_python_version_source.py` | 9 | N/A | ✅ Complete |
-| **TOTAL** | | **727** | **100%** | **Complete** |
+| **Python version source (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Complete |
+| **TOTAL** | | **731** | **100%** | **Complete** |
 
 **Code Coverage:**
 - **Total statements:** 474

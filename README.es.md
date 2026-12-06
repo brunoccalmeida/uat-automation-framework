@@ -1,11 +1,11 @@
 <!-- LTeX: language=es -->
-<!-- translation-source: README.md sha256:84866e96d02d7155e326a5a9eea7f85b8bb3697d41542233da5ec2b62c68bf9b -->
+<!-- translation-source: README.md sha256:9097c0a7d3b52f407ef2f9ee855b1b545d637da231ba0e2d3f6638d67e3f9b70 -->
 # UAT Automation Framework
 
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
 [![Security](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/security.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/security.yml)
 [![codecov](https://codecov.io/gh/brunoccalmeida/uat-automation-framework/branch/master/graph/badge.svg)](https://codecov.io/gh/brunoccalmeida/uat-automation-framework)
-[![Python Version](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.15-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **[English](README.md)** | **[Português (Brasil)](README.pt-BR.md)** | **[Español]**
@@ -14,7 +14,7 @@ Framework completo de automatización UAT con Python, Behave (BDD) y Selenium pa
 
 ## ⚡ De un Vistazo
 
-- **Pruebas:** 727 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
+- **Pruebas:** 731 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
 - **Navegadores reales:** las suites de integración y smoke corren en Chrome y Firefox en el CI, dentro de contenedores docker-selenium
 - **Controles de calidad:** `master` solo acepta un PR con CI en verde y `pip-audit` limpio; cada GitHub Action está fijada por SHA de commit
 - **Informe en vivo:** Allure, republicado en cada merge a `master`: 📊 **[Ver el Informe de Pruebas Más Reciente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -93,7 +93,7 @@ Este framework usa un **enfoque híbrido de programación OO/funcional**, eligie
 
 ### Requisitos Previos
 
-- Python 3.14+
+- Python 3.15+
 - Poetry (gestión de dependencias)
 - Navegador Chrome o Firefox (drivers gestionados automáticamente por Selenium Manager)
 - Docker (opcional): ejecuta las pruebas en el mismo build de navegador que el CI (ver [Mismo navegador que el CI](#mismo-navegador-que-el-ci-selenium-grid-en-docker))
@@ -310,7 +310,7 @@ docker compose down
 El proyecto usa **GitHub Actions** para la integración continua:
 
 - ✅ **Pruebas automatizadas** en cada push y pull request
-- ✅ **Python 3.14**, la versión estable más reciente
+- ✅ **Python 3.15**, la versión estable más reciente
 - ✅ Ejecución con **navegador headless** en el entorno de CI
 - ✅ **Navegador en docker-selenium**: los jobs de navegador levantan el Selenium Grid de `compose.yaml`, la misma imagen fijada que la ejecución local
 - ✅ **Integración en varios navegadores**: las pruebas de integración de los Page Objects corren en Chrome y Firefox, en jobs paralelos
@@ -355,7 +355,7 @@ Notas de trabajo (handoff entre sesiones, mediciones de gasto de tokens; en port
 
 ## 🛠️ Stack Tecnológico
 
-- **Python 3.14**: Lenguaje principal
+- **Python 3.15**: Lenguaje principal
 - **Selenium 4**: Automatización de navegador
 - **Behave**: Framework de pruebas BDD/E2E
 - **Pytest**: Framework de pruebas unitarias
@@ -378,10 +378,10 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 ```
 
 **Distribución por Capa:**
-- **Pruebas Unitarias**: 727 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
+- **Pruebas Unitarias**: 731 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
 - **Pruebas de Integración**: 105 pruebas (Page Objects + navegador real, incluida la sincronización de la navegación)
 - **Pruebas E2E**: 73 escenarios, 463 steps (jornadas completas de usuario)
-- **Total**: 832 pruebas unitarias/de integración + 73 escenarios E2E
+- **Total**: 836 pruebas unitarias/de integración + 73 escenarios E2E
 
 **Cuándo Usar Cada Capa:**
 | Tipo de Prueba | Propósito | Velocidad | Navegador | Ejemplo |
@@ -443,8 +443,8 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Métricas de los READMEs (sincronía por fila desde la columna Fuente, traducciones)** | `tests/test_validate_readme_metrics.py` | 51 | N/A | ✅ Completo |
 | **Puerta de codificación (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Clave de caché del venv (CI, versión exacta de Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
-| **Fuente de la versión de Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 9 | N/A | ✅ Completo |
-| **TOTAL** | | **727** | **100%** | **Completo** |
+| **Fuente de la versión de Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
+| **TOTAL** | | **731** | **100%** | **Completo** |
 
 **Cobertura de Código:**
 - **Total de statements:** 474

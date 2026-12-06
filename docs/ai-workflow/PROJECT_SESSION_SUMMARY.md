@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 06/12/2026, #185: cenário do Behave que falha anexa a linha do tempo de carga (`timing`) ao Allure; `TIMING_SCRIPT` em `core/page_timing.py`.
+**Última atualização:** 06/12/2026, #197: Dependabot `pip` com `allow: dependency-type: all` também atualiza as dependências só do `poetry.lock`.
 
 ---
 
@@ -20,6 +20,7 @@
 | Relatório público | Allure em <https://brunoccalmeida.github.io/uat-automation-framework/>, publicado só em push no `master` |
 | Proteção do `master` | Ruleset "Protect master": PR, check `ci-passed` (inclui o `pip-audit`), branch atualizada, histórico linear, sem bypass; squash grava título e corpo do PR |
 | Segurança | gitleaks e zizmor no `ci-passed`; actions e hooks fixados por SHA; Dependabot com `cooldown` de 7 dias; versões do gitleaks e do zizmor sobem à mão |
+| Dependências do lock | Dependabot `pip` com `allow: dependency-type: all` (#197): transitivas minor/patch entram no grupo `python-minor-patch`, majors em PR próprio; o `cooldown` vale para elas (sonda com `dependabot/cli`) |
 | Portões locais | `pre-commit` igual ao CI: black, ruff, pylint, pyright, métricas do README, encoding; links de docs por `tests/test_doc_links.py` |
 | Issues e PRs | Formulários em `.github/ISSUE_TEMPLATE/` (missão, bug; sem issue em branco) validados pelo `check-jsonschema`; corpo de PR por `.github/pull_request_template.md` |
 | Ferramentas | Python 3.15 pela fonte única `.python-version` (= mínimo do `requires-python` e badges, testado); demais versões em `pyproject.toml` e `poetry.lock` |
@@ -34,11 +35,11 @@
 
 ## Próxima missão recomendada
 
-**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`.
+**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`. A primeira execução semanal após a #197 abre um PR agrupado de transitivas (20 na sonda de 06/12/2026) e cinco majors transitivas avulsas (`attrs`, `cucumber-expressions`, `cucumber-tag-expressions`, `isort`, `pycparser`): recuperação única do atraso, tratada como os demais.
 
 **Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 
-**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` na linha do tempo ou erro com pilha nos erros da página), na integração e no E2E; falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #197 (Dependabot não atualiza dependências transitivas do lock; travaram o 3.15); depois, a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
+**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` na linha do tempo ou erro com pilha nos erros da página), na integração e no E2E; falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
 
 **#134 (automation-template) pausada** até o primeiro trabalho pago de automação (regra de três: duas fontes não bastam para extrair o núcleo). Até lá, as melhorias entram à mão neste repositório.
 
@@ -49,6 +50,7 @@
 - **Atualizar o plugin `mission`:** leia o que mudou em `plugins/mission/` do `automation-template` desde a versão instalada; depois `claude plugin update mission@brunoccalmeida-plugins` e `/reload-plugins`. Comportamento errado vira issue lá, não regra aqui.
 - **Trocar a versão do Python:** antes, instale o lock numa cópia (`pyproject.toml`, `poetry.lock`, `poetry.toml` no scratchpad, `unset VIRTUAL_ENV`, `poetry env use <python novo>`, `poetry install --no-root`) e rode as camadas com esse interpretador: pacote sem wheel da versão nova e sem wheel puro pede compilador (#95). Depois, `.python-version`, `requires-python` e badges juntos (o teste cobra); o `poetry lock` recusa se o `.venv` estiver fora do `requires-python`: `poetry env use` primeiro. O ruleset não depende do nome dos jobs.
 - **`pip-audit` vermelho sem mudança de código:** é CVE nova. Atualize o pacote; sem correção, `--ignore-vuln <ID>` em `security.yml` com justificativa e issue de remoção. Nunca `continue-on-error`.
+- **Sondar uma mudança do `dependabot.yml` antes do merge** (#197): o Dependabot "checks the manifest files on the default branch" ([doc](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates)), então a mudança só age após o merge; rode o [`dependabot/cli`](https://github.com/dependabot/cli) (binário da release, Docker) com um arquivo de job (`-f`, campos em `internal/model/job.go`) contra o repositório remoto, uma vez com a config atual e outra com a nova, e compare os `create_pull_request` do `-o`. O `--local .` copia o hook de pre-commit do Windows e falha no clone.
 - **PR que atualiza Selenium ou outra dependência de execução:** `grep` por `remov`/`deprecat` no `py/CHANGES` oficial, busca no código pelas APIs citadas e todas as camadas localmente antes do merge.
 
 ## Backlog

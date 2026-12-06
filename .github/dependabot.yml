@@ -18,6 +18,14 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Lock-only (transitive) packages too, not only those in pyproject.toml
+    # (#197): left alone they drift for months and block a Python upgrade
+    # (#95). An allow list is exclusive; "all" keeps direct ones covered.
+    # Seen with dependabot/cli (#197): lock-only bumps touch only
+    # poetry.lock, honor the cooldown and join the group below; majors
+    # still get their own PR, as for direct dependencies.
+    allow:
+      - dependency-type: "all"
     commit-message:
       prefix: "build"
       include: "scope"

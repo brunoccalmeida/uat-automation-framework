@@ -1,5 +1,5 @@
 <!-- LTeX: language=es -->
-<!-- translation-source: README.md sha256:e2185482bb74828daedce9144f0bd6735744cd2d4520b9da014faf123be1ee37 -->
+<!-- translation-source: README.md sha256:d04820a0b5737e79dfaac279f346d3f16882962c5b6582f17fb5066a65adba6f -->
 # UAT Automation Framework
 
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
@@ -14,7 +14,7 @@ Framework completo de automatización UAT con Python, Behave (BDD) y Selenium pa
 
 ## ⚡ De un Vistazo
 
-- **Pruebas:** 735 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
+- **Pruebas:** 761 unitarias · 105 de integración · 73 escenarios E2E, construidas con TDD de doble ciclo (los escenarios de Behave guían las pruebas unitarias de pytest)
 - **Navegadores reales:** las suites de integración y smoke corren en Chrome y Firefox en el CI, dentro de contenedores docker-selenium
 - **Controles de calidad:** `master` solo acepta un PR con CI en verde y `pip-audit` limpio; cada GitHub Action está fijada por SHA de commit
 - **Informe en vivo:** Allure, republicado en cada merge a `master`: 📊 **[Ver el Informe de Pruebas Más Reciente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -340,6 +340,8 @@ poetry run pip-audit --strict    # falla con cualquier vulnerabilidad conocida o
 
 Cualquier vulnerabilidad conocida hace fallar el job `pip-audit` y, con él, la puerta `ci-passed` (se ejecuta allí como `dependency-audit`; `security.yml` también lo ejecuta a diario). Para aceptar una, añade `--ignore-vuln <ID>` en `security.yml` con la justificación y la issue que sigue su eliminación.
 
+**Cooldown de versiones:** un pull request cuyo `poetry.lock` traiga una versión publicada hace menos de 7 días hace fallar el job `release-age` (`scripts/check_release_age.py`), sea quien sea el autor del cambio: el cooldown del propio Dependabot no cubre las dependencias que solo están en el lock ([dependabot-core#16854](https://github.com/dependabot/dependabot-core/issues/16854)). El número vive en `poetry.toml` (`[solver] min-release-age`), que un `poetry lock` / `poetry update` local también respeta. Para una corrección urgente, añade el label `cooldown-exempt` y vuelve a ejecutar el job.
+
 ## 🤖 Cómo Se Construye Este Proyecto
 
 Con IA, detrás de las mismas puertas que cualquier otro cambio. El trabajo se hace con un agente de IA (Claude Code), y sus commits llevan a Claude como coautor (trailer `Co-Authored-By`). El agente no tiene atajos:
@@ -378,10 +380,10 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 ```
 
 **Distribución por Capa:**
-- **Pruebas Unitarias**: 735 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
+- **Pruebas Unitarias**: 761 pruebas (componentes del framework, lógica y contratos de espera de los Page Objects, salvaguardas del CI)
 - **Pruebas de Integración**: 105 pruebas (Page Objects + navegador real, incluida la sincronización de la navegación)
 - **Pruebas E2E**: 73 escenarios, 463 steps (jornadas completas de usuario)
-- **Total**: 840 pruebas unitarias/de integración + 73 escenarios E2E
+- **Total**: 866 pruebas unitarias/de integración + 73 escenarios E2E
 
 **Cuándo Usar Cada Capa:**
 | Tipo de Prueba | Propósito | Velocidad | Navegador | Ejemplo |
@@ -424,11 +426,12 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Step definitions (lógica O, contraseña de la config, page objects locales)** | `tests/test_login_steps.py`, `tests/test_smoke_steps.py`, `tests/test_step_page_objects.py` | 20 | N/A | ✅ Completo |
 | **Hooks de Behave (errores de la página, captura, URL y línea de tiempo del fallo en Allure)** | `tests/test_environment.py` | 16 | N/A | ✅ Completo |
 | **Smoke Tests** | `tests/test_smoke.py` | 2 | N/A | ✅ Completo |
-| **Comentarios de versión de las actions (CI)** | `tests/test_workflow_version_comments.py` | 33 | N/A | ✅ Completo |
+| **Comentarios de versión de las actions (CI)** | `tests/test_workflow_version_comments.py` | 34 | N/A | ✅ Completo |
 | **Controles de seguridad: gitleaks y zizmor (CI)** | `tests/test_security_gates_ci.py` | 10 | N/A | ✅ Completo |
-| **Endurecimiento de los workflows (CI)** | `tests/test_workflow_hardening.py` | 39 | N/A | ✅ Completo |
+| **Endurecimiento de los workflows (CI)** | `tests/test_workflow_hardening.py` | 41 | N/A | ✅ Completo |
 | **Fijación de los hooks de pre-commit (CI)** | `tests/test_precommit_pinning.py` | 18 | N/A | ✅ Completo |
 | **Dependabot cubre las dependencias solo del lock (CI)** | `tests/test_dependabot_pip.py` | 1 | N/A | ✅ Completo |
+| **Cooldown de versiones en todo cambio del lock (CI)** | `tests/test_release_age.py` | 21 | N/A | ✅ Completo |
 | **Formularios de issue y plantilla de PR (campos obligatorios, puerta de esquema)** | `tests/test_issue_pr_templates.py` | 7 | N/A | ✅ Completo |
 | **Puerta del CI (check obligatorio)** | `tests/test_ci_gate.py` | 20 | N/A | ✅ Completo |
 | **Selenium Grid en Docker (CI + compose)** | `tests/test_selenium_grid_ci.py` | 19 | N/A | ✅ Completo |
@@ -437,7 +440,7 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Evidencia de fallos de las pruebas con navegador (CI)** | `tests/test_failure_artifacts.py` | 19 | N/A | ✅ Completo |
 | **Errores de la página vía WebDriver BiDi (las dos capas con navegador)** | `tests/test_page_errors.py` | 1 | N/A | ✅ Completo |
 | **Reglas del agente (tamaño, copia única, plugin mission, contratos, instrucciones de revisión, diagnósticos del editor, code intelligence)** | `tests/test_agent_rules.py` | 68 | N/A | ✅ Completo |
-| **Enlaces de la documentación (toda ruta citada existe)** | `tests/test_doc_links.py` | 111 | N/A | ✅ Completo |
+| **Enlaces de la documentación (toda ruta citada existe)** | `tests/test_doc_links.py` | 113 | N/A | ✅ Completo |
 | **Hook de salida de pruebas del agente** | `tests/test_filter_test_output.py` | 21 | N/A | ✅ Completo |
 | **Protecciones del agente (reglas de deny)** | `tests/test_agent_guardrails.py` | 61 | N/A | ✅ Completo |
 | **Puerta de lint (pre-commit + CI + orden de imports en el editor, ruff en lugar de flake8, ninguna regla en dos linters)** | `tests/test_lint_gate.py` | 25 | N/A | ✅ Completo |
@@ -445,7 +448,7 @@ Este framework implementa la arquitectura completa de la **Pirámide de Pruebas*
 | **Puerta de codificación (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Clave de caché del venv (CI, versión exacta de Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
 | **Fuente de la versión de Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
-| **TOTAL** | | **735** | **100%** | **Completo** |
+| **TOTAL** | | **761** | **100%** | **Completo** |
 
 **Cobertura de Código:**
 - **Total de statements:** 475

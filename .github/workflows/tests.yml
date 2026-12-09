@@ -495,6 +495,38 @@ jobs:
           annotations: true
           version: 1.32.0
 
+  # Cooldown for every poetry.lock change (#209): Dependabot's cooldown misses
+  # lock-only dependencies (dependabot-core#16854), so a release published
+  # minutes earlier can reach master. scripts/check_release_age.py fails a PR
+  # whose lock brings a release younger than poetry.toml's min-release-age;
+  # the "cooldown-exempt" label (then re-run this job) lets an urgent fix
+  # through. On a PR the checkout is the merge commit, so HEAD^1 is master's
+  # tip; a push to master was checked as its PR, so there the check is skipped
+  # and the job still succeeds for ci-passed.
+  release-age:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5  # the minimum of the rule: one PyPI request per changed release
+    permissions:
+      contents: read
+      pull-requests: read  # labels, read at run time so a re-run sees a new one
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Reject lock releases younger than the cooldown
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git show HEAD^1:poetry.lock > "$RUNNER_TEMP/base.lock"
+          labels="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.labels[].name')"
+          LABELS="$labels" python3 scripts/check_release_age.py "$RUNNER_TEMP/base.lock" poetry.lock
+
   # pip-audit (security.yml, also run daily) as a gate dependency: a known
   # vulnerability fails ci-passed, the one check the ruleset requires and
   # /mission:ship-pr waits for (#179). The called job keeps its own
@@ -516,7 +548,7 @@ jobs:
   ci-passed:
     runs-on: ubuntu-latest
     timeout-minutes: 5  # ~3x the slowest recent run (0.1 min)
-    needs: [smoke-matrix, integration-matrix, test, build-report, lint, secret-scan, workflow-audit, dependency-audit]
+    needs: [smoke-matrix, integration-matrix, test, build-report, lint, secret-scan, workflow-audit, dependency-audit, release-age]
     if: ${{ always() }}
 
     steps:

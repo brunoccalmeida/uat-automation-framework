@@ -12,7 +12,7 @@ Comprehensive UAT automation framework using Python, Behave (BDD), and Selenium 
 
 ## ⚡ At a Glance
 
-- **Tests:** 735 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
+- **Tests:** 761 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
 - **Real browsers:** integration and smoke suites run on Chrome and Firefox in CI, inside docker-selenium containers
 - **Quality gates:** `master` only accepts a PR with green CI and a clean `pip-audit`; every GitHub Action is pinned to a commit SHA
 - **Live report:** Allure, republished on every merge to `master`: 📊 **[View Latest Test Report](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -338,6 +338,8 @@ poetry run pip-audit --strict    # fails on any known vulnerability or unauditab
 
 Any known vulnerability fails the `pip-audit` job, and with it the `ci-passed` gate (it runs there as `dependency-audit`; `security.yml` also runs it daily). To accept one, add `--ignore-vuln <ID>` in `security.yml` with the justification and the issue that tracks its removal.
 
+**Release cooldown:** a pull request whose `poetry.lock` brings a release published less than 7 days ago fails the `release-age` job (`scripts/check_release_age.py`), whoever made the change: Dependabot's own cooldown misses lock-only dependencies ([dependabot-core#16854](https://github.com/dependabot/dependabot-core/issues/16854)). The number lives in `poetry.toml` (`[solver] min-release-age`), which a local `poetry lock` / `poetry update` also honors. For an urgent fix, add the `cooldown-exempt` label and re-run the job.
+
 ## 🤖 How This Project Is Built
 
 AI-assisted, behind the same gates as any other change. The work is done with an AI coding agent (Claude Code), and its commits carry a Claude co-author trailer (`Co-Authored-By`). The agent gets no shortcut:
@@ -376,10 +378,10 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 ```
 
 **Layer Distribution:**
-- **Unit Tests**: 735 tests (framework components, Page Object logic and wait contracts, CI guardrails)
+- **Unit Tests**: 761 tests (framework components, Page Object logic and wait contracts, CI guardrails)
 - **Integration Tests**: 105 tests (Page Objects + real browser, including navigation synchronization)
 - **E2E Tests**: 73 scenarios, 463 steps (complete user journeys)
-- **Total**: 840 unit/integration tests + 73 E2E scenarios
+- **Total**: 866 unit/integration tests + 73 E2E scenarios
 
 **When to Use Each Layer:**
 | Test Type | Purpose | Speed | Browser | Example |
@@ -422,11 +424,12 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **Step definitions (OR logic, configured password, local page objects)** | `tests/test_login_steps.py`, `tests/test_smoke_steps.py`, `tests/test_step_page_objects.py` | 20 | N/A | ✅ Complete |
 | **Behave hooks (failure page errors, screenshot, URL and timing in Allure)** | `tests/test_environment.py` | 16 | N/A | ✅ Complete |
 | **Smoke Tests** | `tests/test_smoke.py` | 2 | N/A | ✅ Complete |
-| **Workflow version comments (CI)** | `tests/test_workflow_version_comments.py` | 33 | N/A | ✅ Complete |
+| **Workflow version comments (CI)** | `tests/test_workflow_version_comments.py` | 34 | N/A | ✅ Complete |
 | **Security gates: gitleaks and zizmor (CI)** | `tests/test_security_gates_ci.py` | 10 | N/A | ✅ Complete |
-| **Workflow hardening (CI)** | `tests/test_workflow_hardening.py` | 39 | N/A | ✅ Complete |
+| **Workflow hardening (CI)** | `tests/test_workflow_hardening.py` | 41 | N/A | ✅ Complete |
 | **Pre-commit hook pinning (CI)** | `tests/test_precommit_pinning.py` | 18 | N/A | ✅ Complete |
 | **Dependabot covers lock-only dependencies (CI)** | `tests/test_dependabot_pip.py` | 1 | N/A | ✅ Complete |
+| **Release cooldown on every lock change (CI)** | `tests/test_release_age.py` | 21 | N/A | ✅ Complete |
 | **Issue forms and PR template (required fields, schema gate)** | `tests/test_issue_pr_templates.py` | 7 | N/A | ✅ Complete |
 | **CI gate (required check)** | `tests/test_ci_gate.py` | 20 | N/A | ✅ Complete |
 | **Selenium Grid in Docker (CI + compose)** | `tests/test_selenium_grid_ci.py` | 19 | N/A | ✅ Complete |
@@ -435,7 +438,7 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **Failure evidence of browser tests (CI)** | `tests/test_failure_artifacts.py` | 19 | N/A | ✅ Complete |
 | **Page errors over WebDriver BiDi (both browser layers)** | `tests/test_page_errors.py` | 1 | N/A | ✅ Complete |
 | **Agent rules (size, single copy, mission plugin, contracts, review instructions, editor diagnostics, code intelligence)** | `tests/test_agent_rules.py` | 68 | N/A | ✅ Complete |
-| **Doc links (every referenced path exists)** | `tests/test_doc_links.py` | 111 | N/A | ✅ Complete |
+| **Doc links (every referenced path exists)** | `tests/test_doc_links.py` | 113 | N/A | ✅ Complete |
 | **Agent test-output hook** | `tests/test_filter_test_output.py` | 21 | N/A | ✅ Complete |
 | **Agent guardrails (deny rules)** | `tests/test_agent_guardrails.py` | 61 | N/A | ✅ Complete |
 | **Lint gate (pre-commit + CI + editor import order, ruff replaces flake8, no rule in two linters)** | `tests/test_lint_gate.py` | 25 | N/A | ✅ Complete |
@@ -443,7 +446,7 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **Text encoding gate (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Complete |
 | **Venv cache key (CI, exact Python version)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Complete |
 | **Python version source (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Complete |
-| **TOTAL** | | **735** | **100%** | **Complete** |
+| **TOTAL** | | **761** | **100%** | **Complete** |
 
 **Code Coverage:**
 - **Total statements:** 475

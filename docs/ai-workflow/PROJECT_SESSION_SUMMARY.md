@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 06/12/2026, #197: Dependabot `pip` com `allow: dependency-type: all` também atualiza as dependências só do `poetry.lock`.
+**Última atualização:** 09/12/2026, #209: o `cooldown` do Dependabot não vale para as dependências só do lock; o job `release-age` passa a impô-lo em toda mudança do `poetry.lock`.
 
 ---
 
@@ -19,8 +19,8 @@
 | Evidência de falha | Screenshot, URL, erros da página (BiDi; `[]` = nenhum) e linha do tempo de carga em todas as camadas (no Behave, anexos do Allure); detalhes em `docs/FLAKY_TESTS.md` |
 | Relatório público | Allure em <https://brunoccalmeida.github.io/uat-automation-framework/>, publicado só em push no `master` |
 | Proteção do `master` | Ruleset "Protect master": PR, check `ci-passed` (inclui o `pip-audit`), branch atualizada, histórico linear, sem bypass; squash grava título e corpo do PR |
-| Segurança | gitleaks e zizmor no `ci-passed`; actions e hooks fixados por SHA; Dependabot com `cooldown` de 7 dias; versões do gitleaks e do zizmor sobem à mão |
-| Dependências do lock | Dependabot `pip` com `allow: dependency-type: all` (#197): transitivas minor/patch entram no grupo `python-minor-patch`, majors em PR próprio; o `cooldown` vale para elas (sonda com `dependabot/cli`) |
+| Segurança | gitleaks, zizmor e `release-age` no `ci-passed`; actions e hooks fixados por SHA; Dependabot com `cooldown` de 7 dias; versões do gitleaks e do zizmor sobem à mão |
+| Dependências do lock | Dependabot `pip` com `allow: all` (#197): minor/patch no grupo, majors avulsos. O `cooldown` dele não vale para as transitivas (#209); quem o impõe é o job `release-age` (`min-release-age` do `poetry.toml`) |
 | Portões locais | `pre-commit` igual ao CI: black, ruff, pylint, pyright, métricas do README, encoding; links de docs por `tests/test_doc_links.py` |
 | Issues e PRs | Formulários em `.github/ISSUE_TEMPLATE/` (missão, bug; sem issue em branco) validados pelo `check-jsonschema`; corpo de PR por `.github/pull_request_template.md` |
 | Ferramentas | Python 3.15 pela fonte única `.python-version` (= mínimo do `requires-python` e badges, testado); demais versões em `pyproject.toml` e `poetry.lock` |
@@ -35,7 +35,7 @@
 
 ## Próxima missão recomendada
 
-**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`. Após a #197, a sonda de 06/12/2026 previu um PR agrupado de transitivas (20) e cinco majors transitivas avulsas (`attrs`, `cucumber-expressions`, `cucumber-tag-expressions`, `isort`, `pycparser`), limitados pelo `open-pull-requests-limit: 5` (o que passar do limite fica para semanas seguintes): recuperação única do atraso, tratada como os demais.
+**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`: em 09/12/2026, os majors transitivos #203 (`pycparser`), #204 (`cucumber-expressions`), #205 (`attrs`) e #206 (`isort`). Major é decisão humana: notas de cada versão maior intermediária antes do merge. Se o `release-age` reprovar um deles, espere a versão envelhecer (o erro diz a data); não use o label sem urgência real. Depois, a #207 (P1, contagens velhas nos docs).
 
 **Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
 
@@ -43,7 +43,7 @@
 
 **#134 (automation-template) pausada** até o primeiro trabalho pago de automação (regra de três: duas fontes não bastam para extrair o núcleo). Até lá, as melhorias entram à mão neste repositório.
 
-**Vigiar:** o `ignore` de semver-major do Dependabot `docker-compose` esconde o Grid 5.x. Quando os PRs da 4.x pararem, confira <https://github.com/SeleniumHQ/docker-selenium/releases> e trate o major como decisão humana.
+**Vigiar:** dependabot-core#16854 (cooldown nas transitivas do Poetry). Quando corrigida, o `release-age` continua (cobre também mudança feita à mão), mas atualize o comentário do `dependabot.yml`. E o `ignore` de semver-major do Dependabot `docker-compose` esconde o Grid 5.x. Quando os PRs da 4.x pararem, confira <https://github.com/SeleniumHQ/docker-selenium/releases> e trate o major como decisão humana.
 
 ## Procedimentos recorrentes
 
@@ -67,6 +67,7 @@ O que já virou regra está em `AGENTS.md` e nos arquivos com escopo de caminho;
 - **Histórico fora do resumo** (#149): o `/close-mission` pedia um parágrafo por missão e o arquivo chegou a 78 KB; o resumo guarda estado, o corpo do PR guarda a história.
 - **Registro de sessão no PR da missão** (#126): PR separado dobrava os ciclos de CI e enchia o histórico.
 - **Transitivas pelo Dependabot, não por `poetry update` agendado** (#197): o `allow: all` é nativo e usa o fluxo de PR existente; o job pediria token próprio (PR aberto com `GITHUB_TOKEN` não dispara o CI), e a rotina manual depende de lembrar.
+- **Cooldown imposto pelo CI, não confiado ao Dependabot** (#209): controle que falha calado é pior que nenhum (#27); o Dependabot não baixa o `poetry.toml` (`file_fetcher.rb`) e nenhuma opção do `dependabot.yml` passa variáveis ao Poetry (busca de 09/12/2026), então o `min-release-age` não chega ao job dele. Workflow agendado com `poetry update` pediria token próprio; voltar a `direct` traria de volta a deriva das transitivas.
 - **Credencial de curta duração (OIDC) > segredo fixo** (#25): Dependabot e PRs de fork não recebem `id-token: write`, por isso o passo é pulado exatamente ali.
 - **Cache de venv pela versão exata do Python** (#84): com a chave `3.14`, um venv de outro patch foi restaurado e o job rodou sem `behave`.
 - **Pin por SHA do commit, não da tag:** tag anotada é um objeto próprio; descasque (`^{}` no `git ls-remote`) e confirme em `git/commits/<sha>`.
@@ -87,6 +88,7 @@ O que já virou regra está em `AGENTS.md` e nos arquivos com escopo de caminho;
 - Mutação que sobrevive se investiga antes de concluir: pode nem ter sido aplicada (`\r\n` no workflow, `replace(..., 1)` no comentário) (#130, #147).
 - RED pelo motivo certo: leia a saída, não só o código de saída (#43). `echo $?` após pipe mede o último comando; use `${PIPESTATUS[0]}` (#125).
 - Réplica de comportamento alheio se valida contra o real, não só contra a doc (#146).
+- Sonda de uma garantia testa o caso que a quebraria, não só o que a confirma: a sonda da #197 viu o `idna` barrado (todas as versões novas no cooldown) e generalizou; o furo aparece quando existe uma versão permitida e outra mais nova (#209).
 
 ### Ferramentas e GitHub
 

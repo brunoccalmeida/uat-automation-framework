@@ -1,2 +1,9 @@
 [virtualenvs]
 in-project = true
+
+# Cooldown for a local "poetry lock" / "poetry update" (Poetry 2.4+): releases
+# younger than this many days are not considered. Same number as Dependabot's
+# cooldown in .github/dependabot.yml (tests/test_release_age.py); the
+# release-age CI job (scripts/check_release_age.py) reads it too (#209).
+[solver]
+min-release-age = 7

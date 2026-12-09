@@ -14,7 +14,7 @@ Framework completo de automação UAT usando Python, Behave (BDD) e Selenium par
 
 ## ⚡ Em Resumo
 
-- **Testes:** 761 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
+- **Testes:** 762 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
 - **Navegadores reais:** as suítes de integração e smoke rodam no Chrome e no Firefox no CI, em contêineres docker-selenium
 - **Portões de qualidade:** o `master` só aceita PR com CI verde e `pip-audit` limpo; toda GitHub Action é fixada por SHA de commit
 - **Relatório ao vivo:** Allure, republicado a cada merge no `master`: 📊 **[Ver o Relatório de Testes Mais Recente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -380,10 +380,10 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 ```
 
 **Distribuição por Camada:**
-- **Testes Unitários**: 761 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
+- **Testes Unitários**: 762 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
 - **Testes de Integração**: 105 testes (Page Objects + navegador real, incluindo a sincronização da navegação)
 - **Testes E2E**: 73 cenários, 463 steps (jornadas completas de usuário)
-- **Total**: 866 testes unitários/de integração + 73 cenários E2E
+- **Total**: 867 testes unitários/de integração + 73 cenários E2E
 
 **Quando Usar Cada Camada:**
 | Tipo de Teste | Propósito | Velocidade | Navegador | Exemplo |
@@ -431,7 +431,7 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Endurecimento dos workflows (CI)** | `tests/test_workflow_hardening.py` | 41 | N/A | ✅ Completo |
 | **Fixação dos hooks do pre-commit (CI)** | `tests/test_precommit_pinning.py` | 18 | N/A | ✅ Completo |
 | **Dependabot cobre as dependências só do lock (CI)** | `tests/test_dependabot_pip.py` | 1 | N/A | ✅ Completo |
-| **Cooldown de versões em toda mudança do lock (CI)** | `tests/test_release_age.py` | 21 | N/A | ✅ Completo |
+| **Cooldown de versões em toda mudança do lock (CI)** | `tests/test_release_age.py` | 22 | N/A | ✅ Completo |
 | **Formulários de issue e modelo de PR (campos obrigatórios, portão de schema)** | `tests/test_issue_pr_templates.py` | 7 | N/A | ✅ Completo |
 | **Portão do CI (check obrigatório)** | `tests/test_ci_gate.py` | 20 | N/A | ✅ Completo |
 | **Selenium Grid no Docker (CI + compose)** | `tests/test_selenium_grid_ci.py` | 19 | N/A | ✅ Completo |
@@ -448,7 +448,7 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Portão de encoding (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Chave do cache do venv (CI, versão exata do Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
 | **Fonte da versão do Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
-| **TOTAL** | | **761** | **100%** | **Completo** |
+| **TOTAL** | | **762** | **100%** | **Completo** |
 
 **Cobertura de Código:**
 - **Total de statements:** 475

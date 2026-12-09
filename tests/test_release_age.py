@@ -171,6 +171,10 @@ class TestMain:
         assert self._run(files, "2026-12-08T00:00:00Z", labels) == 0
         assert "x 2" in capsys.readouterr().out
 
+    def test_label_containing_the_word_does_not_exempt(self, files):
+        """Label names may hold spaces (``priority: P1``): one name per line."""
+        assert self._run(files, "2026-12-08T00:00:00Z", f"not {EXEMPT_LABEL}") == 1
+
     def test_similar_label_does_not_exempt(self, files):
         assert self._run(files, "2026-12-08T00:00:00Z", f"not-{EXEMPT_LABEL}") == 1
 

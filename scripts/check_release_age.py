@@ -124,7 +124,8 @@ def main(
         print(f"OK: {len(packages)} changed release(s), all at least {days} days old")
         return 0
     listing = "\n".join(f"  {line}" for line in flagged)
-    if EXEMPT_LABEL in environ.get("LABELS", "").split():
+    # One name per line: label names may hold spaces ("priority: P1")
+    if EXEMPT_LABEL in environ.get("LABELS", "").splitlines():
         print(f"Exempt by the '{EXEMPT_LABEL}' label; under {days} days:\n{listing}")
         return 0
     print(

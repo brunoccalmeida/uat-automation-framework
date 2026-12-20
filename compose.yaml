@@ -27,12 +27,12 @@ x-grid: &grid
 services:
   chrome:
     <<: *grid
-    image: selenium/standalone-chrome:4.54.0-20261124@sha256:fbce10ba3f369aa6d3c122a4cab9b7e72af2e80ac45f5e6c306f05b2ff83e270
+    image: selenium/standalone-chrome:4.55.0-20261212@sha256:581f15bc9b0c9a57bab3fdc1c46341e3b769e0d3a342639242bdee5855d9c905
     ports:
       - "4444:4444"
 
   firefox:
     <<: *grid
-    image: selenium/standalone-firefox:4.54.0-20261124@sha256:db659e9c8e31d2965c28de8756d2bce6f88e738d8c36e971f361857987d07d38
+    image: selenium/standalone-firefox:4.55.0-20261212@sha256:d421ca0bd99ec42f00a11bbf0a440b5427a1a1a912ab976c5f102c07453d04a6
     ports:
       - "4445:4444"

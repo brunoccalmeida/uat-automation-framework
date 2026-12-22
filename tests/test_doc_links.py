@@ -12,27 +12,15 @@ under ``docs/`` (docstrings and comments cite them without backticks).
 """
 
 import re
-import subprocess
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+from tests.helpers.tracked_files import ROOT, tracked_files
+
 MARKDOWN_LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 DOCS_CODE_SPAN = re.compile(r"`(?P<path>docs/[\w./-]+)`")
 DOCS_FILE = re.compile(r"(?P<path>docs/[\w./-]+\.\w+)")
 EXTERNAL = ("http://", "https://", "mailto:", "#")
-
-
-def _tracked(pattern):
-    result = subprocess.run(
-        ["git", "ls-files", pattern],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return sorted(result.stdout.split())
 
 
 def _broken_markdown_references(relative):
@@ -61,17 +49,17 @@ def _broken_python_references(relative):
 
 
 def test_files_are_found():
-    assert "README.md" in _tracked("*.md")
-    assert "tests/test_agent_rules.py" in _tracked("*.py")
+    assert "README.md" in tracked_files("*.md")
+    assert "tests/test_agent_rules.py" in tracked_files("*.py")
 
 
-@pytest.mark.parametrize("relative", _tracked("*.md"))
+@pytest.mark.parametrize("relative", tracked_files("*.md"))
 def test_every_path_cited_in_markdown_exists(relative):
     broken = _broken_markdown_references(relative)
     assert not broken
 
 
-@pytest.mark.parametrize("relative", _tracked("*.py"))
+@pytest.mark.parametrize("relative", tracked_files("*.py"))
 def test_every_docs_path_cited_in_python_exists(relative):
     broken = _broken_python_references(relative)
     assert not broken

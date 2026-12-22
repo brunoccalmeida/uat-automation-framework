@@ -1,128 +1,53 @@
-# Test Parallelization Documentation
+# Parallel Test Execution
 
-## Why Parallel Execution Works in This Framework
+The pytest layers (unit and integration) run in parallel with [pytest-xdist](https://pytest-xdist.readthedocs.io/). The Behave scenarios run one at a time. For the size of each layer, see the [README](../README.md#-at-a-glance): its counts are kept accurate by a pre-commit hook.
 
-This framework is **safe for parallel test execution** because all tests follow strict isolation principles.
+## Why it is safe
 
-## Test Independence Principles
+No test depends on another test, on the order, or on what another worker is doing.
 
-### 1. Function-Scoped Fixtures
+| Layer | What isolates each test |
+| --- | --- |
+| Unit | Mocked WebDriver, no real browser; tests that write files use pytest's `tmp_path`, unique to each test |
+| Integration | Function-scoped `browser_session` and `driver` fixtures ([`tests/integration/conftest.py`](../tests/integration/conftest.py)): every test opens its own browser and quits it on teardown |
+| E2E (Behave) | A new browser per scenario (`before_scenario` in [`features/environment.py`](../features/environment.py)). The scenarios are independent, but Behave's default runner does not run them in parallel and the project does not add another |
 
-All integration tests use `scope="function"` fixtures, ensuring each test gets:
-- **Fresh WebDriver instance** - New browser session per test
-- **Isolated state** - No shared cookies, localStorage, or session data
-- **Clean environment** - Setup and teardown per test
+When writing a test, keep it that way: no module or class state that a test changes, no shared data files, and every precondition (login, cart) set up by the test or its fixtures.
 
-```python
-@pytest.fixture(scope="function")
-def driver():
-    """Create WebDriver instance for integration tests."""
-    # Each test gets new driver
-    dm = DriverManager(browser_config)
-    driver = dm.get_driver()
-    yield driver
-    dm.quit()  # Clean teardown
-```
-
-### 2. No Shared State
-
-**Unit Tests (146 tests):**
-- Use mocked WebDriver (no real browser)
-- No file system dependencies
-- No database connections
-- Pure functional logic testing
-- ✅ **Fully parallelizable**
-
-**Integration Tests (57 tests):**
-- Each test authenticates independently
-- Fresh browser session per test
-- No test data dependencies
-- No order-dependent assertions
-- ✅ **Fully parallelizable**
-
-**E2E Tests (Behave - 55 scenarios):**
-- Each scenario has Background step (fresh setup)
-- Independent user credentials
-- No scenario depends on previous scenario
-- ✅ Conceitualmente paralelizável (cenários independentes)
-- ⚠️ Execução paralela no Behave requer ferramenta adicional (ex.: behave-parallel) e não faz parte das dependências padrão
-
-### 3. Test Design Patterns
-
-All tests follow **AAA Pattern** (Arrange-Act-Assert):
-```python
-def test_login_success(driver, base_url):
-    # Arrange - Fresh setup every time
-    driver.get(base_url)
-    page = LoginPage(driver)
-
-    # Act - Independent action
-    page.login("standard_user", "secret_sauce")
-
-    # Assert - Verify result
-    assert "/inventory.html" in driver.current_url
-```
-
-No tests use:
-- ❌ Global variables
-- ❌ Class-level state
-- ❌ File-based data sharing
-- ❌ Order-dependent execution
-- ❌ Shared test data files
-
-## Parallelization Configuration
-
-### Pytest (Unit + Integration Tests)
+## How to run
 
 ```bash
-# Automatic worker detection (uses all CPU cores)
-pytest tests/ -n auto
+# Unit tests, one worker per logical CPU (see the note below)
+poetry run pytest tests/ --ignore=tests/integration -n auto
 
-# Manual worker count
-pytest tests/ -n 4
+# Integration tests, with a fixed number of workers
+poetry run pytest tests/integration/ -n 4
 
-# Disable parallelization (for debugging)
-pytest tests/ -n 0
+# No parallelism, for debugging
+poetry run pytest tests/integration/ -n 0
 ```
 
-### Performance Impact
+`-n auto` counts physical cores only when `psutil` is installed; this project does not install it, so xdist counts logical CPUs, the same number as `nproc`.
 
-Os ganhos variam por máquina/CPU e pelo custo de subir browsers (integração). Como referência, este projeto foi desenhado para suportar paralelização com segurança (isolamento por teste/cenário).
+On the Selenium Grid, each worker needs a browser session. Start it with `SE_NODE_MAX_SESSIONS` as shown in the [README](../README.md#same-browser-as-ci-selenium-grid-in-docker): the default is a single session, and the other workers wait for it.
 
-**Why not 8x faster?**
-- Browser startup overhead (not CPU-bound)
-- WebDriver initialization time
-- Network requests (I/O bound)
-- Test fixture setup time
+## In CI
 
-## CI/CD Configuration
+The [`Tests` workflow](../.github/workflows/tests.yml) runs the unit and integration layers in separate steps, both with `-n auto`, and starts the Grid with one session per CPU.
 
-GitHub Actions uses `-n auto` to automatically detect available cores:
+## How much faster is it?
 
-```yaml
-- name: Run unit tests with coverage
-  run: |
-    poetry run pytest tests/ -n auto --cov=core --cov=pages
-```
+This page gives no figure on purpose: the gain depends on the CPU, on the Grid's session limit and on browser start-up, and a number measured once goes stale as the suite grows. To measure it on your machine, run the same layer with `-n 0` and with `-n auto` and compare the times pytest prints.
 
-## Debugging Parallel Tests
+## When a test fails only in parallel
 
-If a test fails only in parallel mode:
-1. **Run sequentially**: `pytest tests/test_file.py -n 0`
-2. **Check for shared state**: Look for class variables, file I/O
-3. **Verify fixtures**: Ensure proper scope and cleanup
-4. **Isolate test**: Run single test to confirm independence
-
-## Best Practices Followed
-
-✅ **Test Isolation** - Each test independent of others
-✅ **Idempotency** - Tests produce same result regardless of order
-✅ **No Side Effects** - Tests don't modify shared resources
-✅ **Deterministic** - Tests don't rely on timing or race conditions
-✅ **Clean Fixtures** - Proper setup/teardown with function scope
+1. Run it alone, without workers: `poetry run pytest tests/test_file.py -n 0`.
+2. Look for shared state: module or class variables, files outside `tmp_path`, environment variables set without `monkeypatch`.
+3. Check the scope and the teardown of its fixtures.
+4. If it is intermittent, do not rerun it until it passes: follow [FLAKY_TESTS.md](FLAKY_TESTS.md).
 
 ## References
 
-- [pytest-xdist documentation](https://pytest-xdist.readthedocs.io/)
-- [Pytest Best Practices](https://docs.pytest.org/en/stable/goodpractices.html)
-- [Test Isolation Principles](https://martinfowler.com/articles/practical-test-pyramid.html)
+- [pytest-xdist: running tests across multiple CPUs](https://pytest-xdist.readthedocs.io/en/stable/distribution.html)
+- [pytest: good integration practices](https://docs.pytest.org/en/stable/explanation/goodpractices.html)
+- [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)

@@ -4,7 +4,7 @@
 > **Handoff entre chats.** O que vale agora e qual é a próxima missão; leia no início de cada chat (ver "Ciclo de Missão" em `AGENTS.md`).
 > Só estado (`tests/test_agent_rules.py` cobra). O histórico mora em issues, corpos de PR (`gh pr view <n>`) e Git. Os registros por missão até o #155 estão em `git show 266b09a:docs/ai-workflow/PROJECT_SESSION_SUMMARY.md`.
 
-**Última atualização:** 09/12/2026, #209: o `cooldown` do Dependabot não vale para as dependências só do lock; o job `release-age` passa a impô-lo em toda mudança do `poetry.lock`.
+**Última atualização:** 22/12/2026, #207: contagens da suíte só no README, onde o hook as mantém; `tests/test_doc_counts.py` barra cópias nos docs e promessas de ganho de velocidade.
 
 ---
 
@@ -30,16 +30,16 @@
 | Ambiente do agente | Filtro de saída de testes (`scripts/filter_test_output.py`) e `pyright-lsp`; passo a passo em `docs/ai-workflow/AGENT_TOKEN_SPEND.md` |
 | Navegador | `compose.yaml` é a fonte única do Grid, local e CI; imagens por tag + digest; `SELENIUM_REMOTE_URL` liga o `webdriver.Remote` |
 | Config | Variáveis de ambiente validadas na largada (`Settings`, `core/config.py`, pydantic-settings); CLI > ambiente > `.env` > padrão; no CI, bloco `env` de `tests.yml` |
-| Bloqueios | #153 (Betterleaks v2 ainda em rc.17); #134 (pausada até o primeiro trabalho pago). Conferidos em 06/12/2026 |
+| Bloqueios | #134 (pausada até o primeiro trabalho pago). A #153 destravou: Betterleaks v2 estável desde 15/12/2026 (v2.0.2; v2.0.3 em 16/12). Conferido em 22/12/2026 |
 | Fila de PRs | Vazia |
 
 ## Próxima missão recomendada
 
-**Primeiro, PRs do Dependabot abertos** (`gh pr list`), um por chat, cada um com `/mission:ship-pr <n>`: em 09/12/2026, os majors transitivos #203 (`pycparser`), #204 (`cucumber-expressions`), #205 (`attrs`) e #206 (`isort`). Major é decisão humana: notas de cada versão maior intermediária antes do merge. Se o `release-age` reprovar um deles, espere a versão envelhecer (o erro diz a data); não use o label sem urgência real. Depois, a #207 (P1, contagens velhas nos docs).
+**Primeiro, PRs do Dependabot abertos** (`gh pr list`), se houver, um por chat, cada um com `/mission:ship-pr <n>`. Major é decisão humana: notas de cada versão maior intermediária antes do merge. Se o `release-age` reprovar um deles, espere a versão envelhecer (o erro diz a data); não use o label sem urgência real.
 
-**Antes de escolher, reconfira o bloqueio:** #153 (`gh api repos/betterleaks/betterleaks/releases`, procurar v2 estável).
+**Depois, a #153 (segurança, P2):** avaliar a troca do gitleaks pelo Betterleaks v2, agora estável. A v2.0.3 completa 7 dias em 23/12/2026; confira se saiu versão mais nova (`gh api repos/betterleaks/betterleaks/releases`).
 
-**Sem bloqueio resolvido:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` na linha do tempo ou erro com pilha nos erros da página), na integração e no E2E; falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a próxima é a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
+**Em seguida:** a #180 tem as duas causas principais distinguíveis nos artefatos (bundle com `responseStatus: 0` na linha do tempo ou erro com pilha nos erros da página), na integração e no E2E; falta testar sob carga a hipótese de recurso (mais sessões que núcleos, ver o comentário da issue). Se ela falhar de novo, leia os dois antes de corrigir (`docs/FLAKY_TESTS.md`); até lá, as demais P2 por `gh issue list`, na ordem das regras (segurança → visibilidade → dívida técnica): a #212 (documentar por que o projeto usa Selenium; visibilidade) e a #176 (mecanismo de falha esperada para bugs conhecidos, último item da ordem combinada em 06/11/2026; a regra já está no `AGENTS.md`).
 
 **#134 (automation-template) pausada** até o primeiro trabalho pago de automação (regra de três: duas fontes não bastam para extrair o núcleo). Até lá, as melhorias entram à mão neste repositório.
 

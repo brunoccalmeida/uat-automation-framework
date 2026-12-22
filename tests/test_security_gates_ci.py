@@ -20,7 +20,9 @@ SECRET_SCAN = "secret-scan"
 WORKFLOW_AUDIT = "workflow-audit"
 EXACT_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 
-JOBS = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+_CONFIG = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+JOBS = _CONFIG["jobs"]
+WORKFLOW_ENV = _CONFIG.get("env", {})
 
 
 def _job(job_id):
@@ -49,7 +51,9 @@ def _step_running(job_id, command):
 
 
 class TestSecretScan:
-    """gitleaks reads every commit and only ever runs the verified release."""
+    """Betterleaks reads every commit and only ever runs the verified release."""
+
+    SCAN = "--revision=HEAD"
 
     def test_checkout_fetches_the_whole_history(self):
         """A shallow clone holds one commit: a key added and deleted is unseen."""
@@ -58,13 +62,31 @@ class TestSecretScan:
 
     def test_scan_reads_the_git_history_of_the_tested_commit(self):
         """``git`` mode reads commits; bare ``HEAD`` keeps other branches out."""
-        run = _step_running(SECRET_SCAN, "--log-opts=HEAD")["run"]
-        assert '/gitleaks" git ' in run
+        run = _step_running(SECRET_SCAN, self.SCAN)["run"]
+        assert '/betterleaks" git ' in run
         # A range such as HEAD~1..HEAD still contains the text above
-        assert re.search(r"--log-opts=HEAD(\s|$)", run), "scan must not take a range"
+        assert re.search(r"--revision=HEAD(\s|$)", run), "scan must not take a range"
+
+    def test_scan_reads_merge_commits(self):
+        """They are skipped by default, conflict resolutions included."""
+        assert "--include=merges" in _step_running(SECRET_SCAN, self.SCAN)["run"]
 
     def test_scan_keeps_found_secrets_out_of_the_public_log(self):
-        assert "--redact" in _step_running(SECRET_SCAN, "--log-opts=HEAD")["run"]
+        assert "--redact" in _step_running(SECRET_SCAN, self.SCAN)["run"]
+
+    def test_scan_never_sends_a_found_secret_to_its_provider(self):
+        """``-v`` is not "verbose": it logs in with the credential it found."""
+        step = _step_running(SECRET_SCAN, self.SCAN)
+        online = re.findall(
+            r"(?<!\S)(?:--(?:validate|analyze)\S*|-[a-z]*[av][a-z]*)", step["run"]
+        )
+        assert not online, f"the scan contacts credential providers: {online}"
+        for scope in (
+            WORKFLOW_ENV,
+            _job(SECRET_SCAN).get("env", {}),
+            step.get("env", {}),
+        ):
+            assert not {"BETTERLEAKS_VALIDATE", "BETTERLEAKS_ANALYZE"} & set(scope)
 
     def test_release_is_verified_before_it_is_unpacked(self):
         """An archive that fails its checksum must never reach ``tar``."""
@@ -73,8 +95,8 @@ class TestSecretScan:
 
     def test_release_is_pinned_by_version_and_digest(self):
         env = _step_running(SECRET_SCAN, "sha256sum --check --strict")["env"]
-        assert EXACT_VERSION.match(env["GITLEAKS_VERSION"])
-        assert re.fullmatch(r"[0-9a-f]{64}", env["GITLEAKS_SHA256"])
+        assert EXACT_VERSION.match(env["BETTERLEAKS_VERSION"])
+        assert re.fullmatch(r"[0-9a-f]{64}", env["BETTERLEAKS_SHA256"])
 
 
 class TestWorkflowAudit:

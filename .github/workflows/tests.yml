@@ -423,22 +423,18 @@ jobs:
       - name: Run pre-commit hooks
         run: poetry run pre-commit run --all-files --show-diff-on-failure
 
-  # Secret scanning with gitleaks over the history of the tested commit (on a
-  # PR, the merge commit: what master would become). A key pushed to a public
+  # Secret scanning with Betterleaks over the history of the tested commit (on
+  # a PR, the merge commit: what master would become). A key pushed to a public
   # repository is leaked even if a later commit deletes it, so every commit's
-  # diff is scanned, not only the last one (a merge commit has no diff in git
-  # log: a secret added only in a conflict resolution is seen once the squash
-  # reaches master). The binary instead of gitleaks-action
-  # (same job as playwright-qa-starter-kit): since v2 the action has its own
-  # licence and needs a registered key under organizations, while the scanner
-  # is MIT and needs neither. The release is pinned by version and SHA-256
-  # (from the release's checksums file); Dependabot does not track it, so bump
-  # both by hand.
+  # diff is scanned, not only the last one. Betterleaks replaced gitleaks (#153),
+  # which exits 0 when it cannot read the history. The release is pinned by
+  # version and SHA-256 (from the release's checksums file); Dependabot does not
+  # track it, so bump both by hand.
   #
-  # Triage a false positive with a "gitleaks:allow" comment on the line. A
-  # fingerprint in .gitleaksignore embeds the commit SHA, so use it only for a
-  # commit already on master: the squash merge gives a PR's commits a new SHA.
-  # A real secret is rotated first, then removed. --redact keeps a found secret out of this public run's log.
+  # Triage a false positive by its value: add the SHA-256 that "betterleaks
+  # fingerprint" prints to .betterleaksignore (it holds in every file and
+  # commit, so the squash merge does not undo it), or put "betterleaks:allow" on
+  # the line. A real secret is rotated first, then removed.
   secret-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 5  # the minimum of the rule: the full scan takes seconds
@@ -452,20 +448,23 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Install gitleaks
+      - name: Install Betterleaks
         env:
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          BETTERLEAKS_VERSION: 2.0.3
+          BETTERLEAKS_SHA256: 08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --strict
-          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          curl -sSfL -o "$RUNNER_TEMP/betterleaks.tar.gz" "https://github.com/betterleaks/betterleaks/releases/download/v${BETTERLEAKS_VERSION}/betterleaks_${BETTERLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${BETTERLEAKS_SHA256}  $RUNNER_TEMP/betterleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/betterleaks.tar.gz" -C "$RUNNER_TEMP" betterleaks
 
-      # --log-opts=HEAD: without it gitleaks runs "git log --all", and with
-      # fetch-depth 0 a secret on any other branch would fail every PR. This
-      # check judges what master would contain. Exits 1 on any leak.
+      # --revision=HEAD: the default is every ref, and with fetch-depth 0 a
+      # secret on any other branch would fail every PR. --include=merges: a
+      # secret can enter in a conflict resolution. --redact keeps a found secret
+      # out of this public log. Never add -v: it is not "verbose", it sends the
+      # credential to its provider to check it. Exits 1 on a leak or on a scan
+      # it could not finish.
       - name: Scan the git history for secrets
-        run: '"$RUNNER_TEMP/gitleaks" git --log-opts=HEAD --redact --verbose .'
+        run: '"$RUNNER_TEMP/betterleaks" git . --revision=HEAD --include=merges --ignore-file .betterleaksignore --redact'
 
   # Security audit of the workflows and dependabot.yml with zizmor (run it
   # locally on ".", the same scope; docs.zizmor.sh): template injection,

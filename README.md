@@ -12,7 +12,7 @@ Comprehensive UAT automation framework using Python, Behave (BDD), and Selenium 
 
 ## ⚡ At a Glance
 
-- **Tests:** 781 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
+- **Tests:** 783 unit · 105 integration · 73 E2E scenarios, built with double-loop TDD (Behave scenarios drive pytest unit tests)
 - **Real browsers:** integration and smoke suites run on Chrome and Firefox in CI, inside docker-selenium containers
 - **Quality gates:** `master` only accepts a PR with green CI and a clean `pip-audit`; every GitHub Action is pinned to a commit SHA
 - **Live report:** Allure, republished on every merge to `master`: 📊 **[View Latest Test Report](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -315,7 +315,7 @@ The project uses **GitHub Actions** for continuous integration:
 - ✅ **Test artifacts** uploaded for review
 - ✅ **Allure reports** published to GitHub Pages with history
 - ✅ **Vulnerability audit** with `pip-audit` (PyPI/OSV) on every pull request and daily, as a second source next to Dependabot (GitHub Advisory Database)
-- ✅ **Secret scanning** of the whole git history with `gitleaks`, and a **workflow audit** with `zizmor` (template injection, excessive permissions, actions not pinned by SHA), both on every pull request
+- ✅ **Secret scanning** of the whole git history with `betterleaks`, and a **workflow audit** with `zizmor` (template injection, excessive permissions, actions not pinned by SHA), both on every pull request
 
 **View Test Reports:** [https://brunoccalmeida.github.io/uat-automation-framework/](https://brunoccalmeida.github.io/uat-automation-framework/)
 
@@ -377,10 +377,10 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 ```
 
 **Layer Distribution:**
-- **Unit Tests**: 781 tests (framework components, Page Object logic and wait contracts, CI guardrails)
+- **Unit Tests**: 783 tests (framework components, Page Object logic and wait contracts, CI guardrails)
 - **Integration Tests**: 105 tests (Page Objects + real browser, including navigation synchronization)
 - **E2E Tests**: 73 scenarios, 463 steps (complete user journeys)
-- **Total**: 886 unit/integration tests + 73 E2E scenarios
+- **Total**: 888 unit/integration tests + 73 E2E scenarios
 
 **When to Use Each Layer:**
 | Test Type | Purpose | Speed | Browser | Example |
@@ -424,7 +424,7 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **Behave hooks (failure page errors, screenshot, URL and timing in Allure)** | `tests/test_environment.py` | 16 | N/A | ✅ Complete |
 | **Smoke Tests** | `tests/test_smoke.py` | 2 | N/A | ✅ Complete |
 | **Workflow version comments (CI)** | `tests/test_workflow_version_comments.py` | 34 | N/A | ✅ Complete |
-| **Security gates: gitleaks and zizmor (CI)** | `tests/test_security_gates_ci.py` | 10 | N/A | ✅ Complete |
+| **Security gates: betterleaks and zizmor (CI)** | `tests/test_security_gates_ci.py` | 12 | N/A | ✅ Complete |
 | **Workflow hardening (CI)** | `tests/test_workflow_hardening.py` | 41 | N/A | ✅ Complete |
 | **Pre-commit hook pinning (CI)** | `tests/test_precommit_pinning.py` | 18 | N/A | ✅ Complete |
 | **Dependabot covers lock-only dependencies (CI)** | `tests/test_dependabot_pip.py` | 1 | N/A | ✅ Complete |
@@ -446,7 +446,7 @@ This framework implements the complete **Testing Pyramid** architecture with thr
 | **Text encoding gate (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Complete |
 | **Venv cache key (CI, exact Python version)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Complete |
 | **Python version source (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Complete |
-| **TOTAL** | | **781** | **100%** | **Complete** |
+| **TOTAL** | | **783** | **100%** | **Complete** |
 
 **Code Coverage:**
 - **Total statements:** 475

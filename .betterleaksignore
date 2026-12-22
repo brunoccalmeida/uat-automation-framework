@@ -1,0 +1,15 @@
+# SHA-256 of values that are not secrets, for the secret-scan job (tests.yml).
+# Each entry hides that exact value in every file and commit: list only public
+# or made-up values, never a real credential. To add one:
+#   printf '%s' 'value' | betterleaks fingerprint
+
+# secret_sauce: the public password that saucedemo.com shows on its login page
+526ae97682e3fad6c96662f0b18681cbef8feefd8f791bb95445751fb86320a8
+
+# Made-up passwords in tests (some only in the history): wrong_password,
+# any_password, TestPass123, secret123, pass
+8b6308341eeeab569dc420933ecd4d955b4ed3ade17eafa650f011e93acb434f
+8c37a7f25f3c420e7f7c7654cb3662022a1f60f9ffabeb8ac6e4f7c7cdd7fcf2
+c1b8b58c3e7ac442b525e87709d5c1aef49a5d5acb70551be645887a978e238a
+fcf730b6d95236ecd3c9fc2d92d7b6b2bb061514961aec041d6c7a7192f592e4
+d74ff0ee8da3b9806b18c877dbf29bbde50b5bd8e4dad7a3a725000feb82e8f1

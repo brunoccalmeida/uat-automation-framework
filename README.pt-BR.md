@@ -1,5 +1,5 @@
 <!-- LTeX: language=pt-BR -->
-<!-- translation-source: README.md sha256:3ea3cd770d2ad5880b2f374fdfe51bac490fa58ddb3cd57f721c2a49deffa984 -->
+<!-- translation-source: README.md sha256:f297f4a2d7d47b3b07c45263463f9eb995e3eea7b1a09d561ccb7e427a2b5459 -->
 # UAT Automation Framework
 
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
@@ -14,7 +14,7 @@ Framework completo de automação UAT usando Python, Behave (BDD) e Selenium par
 
 ## ⚡ Em Resumo
 
-- **Testes:** 781 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
+- **Testes:** 783 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
 - **Navegadores reais:** as suítes de integração e smoke rodam no Chrome e no Firefox no CI, em contêineres docker-selenium
 - **Portões de qualidade:** o `master` só aceita PR com CI verde e `pip-audit` limpo; toda GitHub Action é fixada por SHA de commit
 - **Relatório ao vivo:** Allure, republicado a cada merge no `master`: 📊 **[Ver o Relatório de Testes Mais Recente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -317,7 +317,7 @@ O projeto usa **GitHub Actions** para integração contínua:
 - ✅ **Artefatos de teste** enviados para revisão
 - ✅ **Relatórios Allure** publicados no GitHub Pages com histórico
 - ✅ **Auditoria de vulnerabilidades** com `pip-audit` (PyPI/OSV) em todo pull request e diariamente, como segunda fonte ao lado do Dependabot (GitHub Advisory Database)
-- ✅ **Varredura de segredos** em todo o histórico do git com `gitleaks` e **auditoria dos workflows** com `zizmor` (injeção de template, permissões excessivas, actions sem pin por SHA), ambas em todo pull request
+- ✅ **Varredura de segredos** em todo o histórico do git com `betterleaks` e **auditoria dos workflows** com `zizmor` (injeção de template, permissões excessivas, actions sem pin por SHA), ambas em todo pull request
 
 **Ver os Relatórios de Teste:** [https://brunoccalmeida.github.io/uat-automation-framework/](https://brunoccalmeida.github.io/uat-automation-framework/)
 
@@ -379,10 +379,10 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 ```
 
 **Distribuição por Camada:**
-- **Testes Unitários**: 781 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
+- **Testes Unitários**: 783 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
 - **Testes de Integração**: 105 testes (Page Objects + navegador real, incluindo a sincronização da navegação)
 - **Testes E2E**: 73 cenários, 463 steps (jornadas completas de usuário)
-- **Total**: 886 testes unitários/de integração + 73 cenários E2E
+- **Total**: 888 testes unitários/de integração + 73 cenários E2E
 
 **Quando Usar Cada Camada:**
 | Tipo de Teste | Propósito | Velocidade | Navegador | Exemplo |
@@ -426,7 +426,7 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Hooks do Behave (erros da página, screenshot, URL e linha do tempo da falha no Allure)** | `tests/test_environment.py` | 16 | N/A | ✅ Completo |
 | **Smoke Tests** | `tests/test_smoke.py` | 2 | N/A | ✅ Completo |
 | **Comentários de versão das actions (CI)** | `tests/test_workflow_version_comments.py` | 34 | N/A | ✅ Completo |
-| **Portões de segurança: gitleaks e zizmor (CI)** | `tests/test_security_gates_ci.py` | 10 | N/A | ✅ Completo |
+| **Portões de segurança: betterleaks e zizmor (CI)** | `tests/test_security_gates_ci.py` | 12 | N/A | ✅ Completo |
 | **Endurecimento dos workflows (CI)** | `tests/test_workflow_hardening.py` | 41 | N/A | ✅ Completo |
 | **Fixação dos hooks do pre-commit (CI)** | `tests/test_precommit_pinning.py` | 18 | N/A | ✅ Completo |
 | **Dependabot cobre as dependências só do lock (CI)** | `tests/test_dependabot_pip.py` | 1 | N/A | ✅ Completo |
@@ -448,7 +448,7 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Portão de encoding (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Chave do cache do venv (CI, versão exata do Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
 | **Fonte da versão do Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
-| **TOTAL** | | **781** | **100%** | **Completo** |
+| **TOTAL** | | **783** | **100%** | **Completo** |
 
 **Cobertura de Código:**
 - **Total de statements:** 475

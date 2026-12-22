@@ -660,14 +660,14 @@ files = [
 
 [[package]]
 name = "cucumber-expressions"
-version = "18.0.1"
+version = "20.2.0"
 description = "Cucumber Expressions - a simpler alternative to Regular Expressions"
 optional = false
-python-versions = "<4.0,>=3.8"
+python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "cucumber_expressions-18.0.1-py3-none-any.whl", hash = "sha256:86230d503cdda7ef35a1f2072a882d7d57c740aa4c163c82b07f039b6bc60c42"},
-    {file = "cucumber_expressions-18.0.1.tar.gz", hash = "sha256:86ce41bf28ee520408416f38022e5a083d815edf04a0bd1dae46d474ca597c60"},
+    {file = "cucumber_expressions-20.2.0-py3-none-any.whl", hash = "sha256:60c965213c4659a36e12fce79a2ba11611d332912c1d6bdd34ed89cac804c905"},
+    {file = "cucumber_expressions-20.2.0.tar.gz", hash = "sha256:f526dda8f3af10642afd5293ffdbe7b471d3c509633b88af03d05f62b387d294"},
 ]
 
 [[package]]

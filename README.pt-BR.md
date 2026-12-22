@@ -1,5 +1,5 @@
 <!-- LTeX: language=pt-BR -->
-<!-- translation-source: README.md sha256:d04820a0b5737e79dfaac279f346d3f16882962c5b6582f17fb5066a65adba6f -->
+<!-- translation-source: README.md sha256:3ea3cd770d2ad5880b2f374fdfe51bac490fa58ddb3cd57f721c2a49deffa984 -->
 # UAT Automation Framework
 
 [![Tests](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/brunoccalmeida/uat-automation-framework/actions/workflows/tests.yml)
@@ -14,7 +14,7 @@ Framework completo de automação UAT usando Python, Behave (BDD) e Selenium par
 
 ## ⚡ Em Resumo
 
-- **Testes:** 762 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
+- **Testes:** 781 unitários · 105 de integração · 73 cenários E2E, construídos com TDD de duplo ciclo (cenários do Behave guiam os testes unitários do pytest)
 - **Navegadores reais:** as suítes de integração e smoke rodam no Chrome e no Firefox no CI, em contêineres docker-selenium
 - **Portões de qualidade:** o `master` só aceita PR com CI verde e `pip-audit` limpo; toda GitHub Action é fixada por SHA de commit
 - **Relatório ao vivo:** Allure, republicado a cada merge no `master`: 📊 **[Ver o Relatório de Testes Mais Recente](https://brunoccalmeida.github.io/uat-automation-framework/)**
@@ -260,7 +260,6 @@ export HEADLESS=true && poetry run pytest tests/integration/ -n auto -v  # Bash
 **Execução Paralela:**
 
 Este framework suporta execução paralela de testes com `pytest-xdist`:
-- **Desempenho**: 88% mais rápido (188 testes em ~37s contra ~305s)
 - **Segurança**: Todos os testes são independentes (fixtures com escopo de função)
 - **Automático**: Use `-n auto` para detectar os núcleos de CPU automaticamente
 - **Depuração**: Use `-n 0` para desligar a paralelização
@@ -380,10 +379,10 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 ```
 
 **Distribuição por Camada:**
-- **Testes Unitários**: 762 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
+- **Testes Unitários**: 781 testes (componentes do framework, lógica e contratos de espera dos Page Objects, proteções do CI)
 - **Testes de Integração**: 105 testes (Page Objects + navegador real, incluindo a sincronização da navegação)
 - **Testes E2E**: 73 cenários, 463 steps (jornadas completas de usuário)
-- **Total**: 867 testes unitários/de integração + 73 cenários E2E
+- **Total**: 886 testes unitários/de integração + 73 cenários E2E
 
 **Quando Usar Cada Camada:**
 | Tipo de Teste | Propósito | Velocidade | Navegador | Exemplo |
@@ -440,7 +439,8 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Evidência de falha dos testes com navegador (CI)** | `tests/test_failure_artifacts.py` | 19 | N/A | ✅ Completo |
 | **Erros da página via WebDriver BiDi (as duas camadas com navegador)** | `tests/test_page_errors.py` | 1 | N/A | ✅ Completo |
 | **Regras do agente (tamanho, cópia única, plugin mission, contratos, instruções de revisão, diagnósticos do editor, code intelligence)** | `tests/test_agent_rules.py` | 68 | N/A | ✅ Completo |
-| **Links da documentação (todo caminho citado existe)** | `tests/test_doc_links.py` | 113 | N/A | ✅ Completo |
+| **Links da documentação (todo caminho citado existe)** | `tests/test_doc_links.py` | 115 | N/A | ✅ Completo |
+| **Contagens nos docs (só onde o hook as atualiza, sem promessas de ganho de velocidade)** | `tests/test_doc_counts.py` | 17 | N/A | ✅ Completo |
 | **Hook de saída de testes do agente** | `tests/test_filter_test_output.py` | 21 | N/A | ✅ Completo |
 | **Proteções do agente (regras de deny)** | `tests/test_agent_guardrails.py` | 61 | N/A | ✅ Completo |
 | **Portão de lint (pre-commit + CI + ordem de imports no editor, ruff no lugar do flake8, nenhuma regra em dois linters)** | `tests/test_lint_gate.py` | 25 | N/A | ✅ Completo |
@@ -448,7 +448,7 @@ Este framework implementa a arquitetura completa da **Pirâmide de Testes**, com
 | **Portão de encoding (pre-commit, `.gitattributes`)** | `tests/test_check_text_encoding.py` | 12 | N/A | ✅ Completo |
 | **Chave do cache do venv (CI, versão exata do Python)** | `tests/test_venv_cache_key.py` | 4 | N/A | ✅ Completo |
 | **Fonte da versão do Python (CI, `.python-version`)** | `tests/test_python_version_source.py` | 13 | N/A | ✅ Completo |
-| **TOTAL** | | **762** | **100%** | **Completo** |
+| **TOTAL** | | **781** | **100%** | **Completo** |
 
 **Cobertura de Código:**
 - **Total de statements:** 475
@@ -545,7 +545,7 @@ allure serve reports/allure-results
 
 Melhorias futuras seguindo as melhores práticas da indústria:
 
-- [x] **Execução Paralela** - pytest-xdist implementado (88% mais rápido)
+- [x] **Execução Paralela** - pytest-xdist implementado
 - [x] **Testes Cross-browser** - Suporte a Chrome + Firefox com hierarquia CLI/ENV/config
 - [x] **Matriz no CI** - Smoke tests rodam nos dois navegadores automaticamente
 - [x] **Containerização com Docker** - Selenium Grid no docker-selenium, compartilhado entre execução local e CI

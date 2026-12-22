@@ -672,14 +672,14 @@ files = [
 
 [[package]]
 name = "cucumber-tag-expressions"
-version = "8.1.0"
+version = "11.2.0"
 description = "Provides a tag-expression parser and evaluation logic for cucumber/behave"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "cucumber_tag_expressions-8.1.0-py3-none-any.whl", hash = "sha256:1de26f183b1e8748e881189edd4bcdf4a80d7ed1011ad7b38cf141fcdcc51094"},
-    {file = "cucumber_tag_expressions-8.1.0.tar.gz", hash = "sha256:acc56dd19b7bd0b931fc7b124ebbb6737def0775be41186ace7f5e566338ce7d"},
+    {file = "cucumber_tag_expressions-11.2.0-py3-none-any.whl", hash = "sha256:5760708e55981dab6a8ce5c8c6be074077aba0b9585ebd20775a0225bd472cb6"},
+    {file = "cucumber_tag_expressions-11.2.0.tar.gz", hash = "sha256:7de37ff754acd8a09a62ce37183ba235d7d1bcbfde17ea1bdbb2de517b689273"},
 ]
 
 [[package]]
